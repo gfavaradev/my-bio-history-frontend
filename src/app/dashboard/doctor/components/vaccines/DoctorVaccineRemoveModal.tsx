@@ -6,6 +6,9 @@ import { softDeleteVaccine } from "@/lib/api/vaccine";
 import { Button } from "@/components/ui/button";
 import DoctorModalReadOnlyField from "../ui/DoctorModalReadOnlyField";
 import { toast } from "sonner";
+import { AlertTriangle } from "lucide-react";
+import { IconBadge } from "@/components/dashboard/primitives";
+import { ModalFooter } from "../ui/ClinicalList";
 
 type DoctorVaccineRemoveModalProps = {
   selectedVaccine: Vaccine;
@@ -41,22 +44,43 @@ export default function DoctorVaccineRemoveModal({
 
   return (
     <ModalBaseLayout label="Rimuovi vaccino" onClose={() => setRemoveModal(false)}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <DoctorModalReadOnlyField label="Nome" value={selectedVaccine.name} />
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="flex items-start gap-4">
+          <IconBadge tone="destructive">
+            <AlertTriangle />
+          </IconBadge>
+          <div className="min-w-0 space-y-1">
+            <p className="font-semibold break-words text-foreground">Eliminare il vaccino «{selectedVaccine.name}»?</p>
+            <p className="text-sm text-muted-foreground">
+              Il vaccino verrà rimosso dalla cartella clinica del paziente.
+            </p>
+          </div>
+        </div>
 
-        <DoctorModalReadOnlyField label="Tipo" value={selectedVaccine.type} />
+        <dl className="grid gap-3 sm:grid-cols-2">
+          <DoctorModalReadOnlyField label="Nome" value={selectedVaccine.name} />
 
-        <DoctorModalReadOnlyField
-          label="Somministrato il"
-          value={new Date(selectedVaccine.vaccinationDate).toLocaleDateString()}
-        />
+          <DoctorModalReadOnlyField label="Tipo" value={selectedVaccine.type} />
 
-        <DoctorModalReadOnlyField
-          label="Richiamo"
-          value={new Date(selectedVaccine.vaccinationBooster).toLocaleDateString()}
-        />
+          <DoctorModalReadOnlyField
+            label="Somministrato il"
+            value={new Date(selectedVaccine.vaccinationDate).toLocaleDateString()}
+          />
 
-        <Button type="submit">Conferma Cancellazione</Button>
+          <DoctorModalReadOnlyField
+            label="Richiamo"
+            value={new Date(selectedVaccine.vaccinationBooster).toLocaleDateString()}
+          />
+        </dl>
+
+        <ModalFooter>
+          <Button type="button" variant="outline" onClick={() => setRemoveModal(false)}>
+            Annulla
+          </Button>
+          <Button type="submit" variant="destructive">
+            Elimina
+          </Button>
+        </ModalFooter>
       </form>
     </ModalBaseLayout>
   );

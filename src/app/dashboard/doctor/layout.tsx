@@ -1,21 +1,19 @@
 "use client";
-import React, { useState } from "react";
-import DoctorProvider, { useDoctor } from "./components/shared/DoctorProvider";
+import React from "react";
+import DoctorProvider from "./components/shared/DoctorProvider";
 import DoctorHeader from "./components/ui/DoctorHeader";
 import SidebarDoctor from "./components/ui/SidebarDoctor";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="bg-[#D9D9D6]">
-      <DoctorProvider>
-        <div className="flex h-full w-full">
-          <SidebarDoctor />
-          <div className="flex h-full w-full flex-col">
-            <DoctorHeader />
-            {children}
-          </div>
+    <DoctorProvider>
+      <div className="flex min-h-screen w-full bg-background">
+        <SidebarDoctor />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <DoctorHeader />
+          {children}
         </div>
-      </DoctorProvider>
-    </main>
+      </div>
+    </DoctorProvider>
   );
 }

@@ -1,11 +1,19 @@
 import { Diagnosis, Patient } from "@/Types/Types";
-import { ClipboardEdit, ClipboardMinus, ClipboardPlus } from "lucide-react";
+import { Calendar, Pencil, Pill, Plus, Stethoscope, Trash2, User } from "lucide-react";
 import { useState } from "react";
 import DoctorDiagnosisAddModal from "./DoctorDiagnosisAddModal";
 import DoctorDiagnosisUpdateModal from "./DoctorDiagnosisUpdateModal";
-import { toast } from "sonner";
 import DoctorDiagnosisRemoveModal from "./DoctorDiagnosisRemoveModal";
-import DoctorToolsSection from "../shared/DoctorToolsSection";
+import { EmptyState, IconBadge } from "@/components/dashboard/primitives";
+import { Button } from "@/components/ui/button";
+import {
+  ClinicalListItem,
+  ClinicalListToolbar,
+  ClinicalMeta,
+  RowAction,
+  StatusPill,
+  formatClinicalDate,
+} from "../ui/ClinicalList";
 
 type DoctorDiagnosisListProps = {
   diagnoses: Diagnosis[];
@@ -24,40 +32,10 @@ export default function DoctorDiagnosisList({
   const [selectedDiagnosis, setSelectedDiagnosis] = useState<Diagnosis | null>(null);
 
   return (
-    <main className="h-full w-full">
-      <div className="sticky top-0 z-10 flex justify-end rounded-md ">
-        <div className="flex gap-3 duration-700 hover:text-white bg-gray-700/20 p-1 backdrop-blur-sm rounded-md hover:scale-120">
-          <DoctorToolsSection
-            icon={ClipboardPlus}
-            label="Aggiungi"
-            active={addModal}
-            activeColor="bg-green-500"
-            onClick={() => setAddModal(true)}
-          />
-
-          <DoctorToolsSection
-            icon={ClipboardEdit}
-            label="Modifica"
-            active={updateModal}
-            activeColor="bg-green-500"
-            onClick={() => {
-              if (!selectedDiagnosis) return toast.error("Seleziona una diagnosi");
-              setUpdateModal(true);
-            }}
-          />
-
-          <DoctorToolsSection
-            icon={ClipboardMinus}
-            label="Rimuovi"
-            active={removeModal}
-            activeColor="bg-red-500"
-            onClick={() => {
-              if (!selectedDiagnosis) return toast.error("Seleziona una diagnosi");
-              setRemoveModal(true);
-            }}
-          />
-        </div>
-      </div>
+    <div className="space-y-4">
+      {diagnoses.length > 0 && (
+        <ClinicalListToolbar count={diagnoses.length} addLabel="Aggiungi diagnosi" onAdd={() => setAddModal(true)} />
+      )}
 
       {addModal && selectedPatient && (
         <DoctorDiagnosisAddModal
@@ -81,25 +59,84 @@ export default function DoctorDiagnosisList({
         />
       )}
 
-      {diagnoses
-        .sort((a, b) => a.id - b.id)
-        .map((diagnosis, i) => (
-          <div
-            key={diagnosis.id}
-            onClick={() => {
-              if (selectedDiagnosis === diagnoses[i]) return setSelectedDiagnosis(null);
-              setSelectedDiagnosis(diagnoses[i]);
-            }}
-            className={`flex rounded-2xl border-b p-3 hover:cursor-pointer hover:bg-green-100/50 ${
-              selectedDiagnosis?.id === diagnoses[i].id && "bg-green-200/70 underline"
-            }`}
-          >
-            <div className="flex flex-col">
-              <span className="text-2xl font-bold">{diagnosis.pathologyName}</span>
-              <p>{diagnosis.description}</p>
-            </div>
-          </div>
-        ))}
-    </main>
+      {diagnoses.length === 0 ? (
+        <EmptyState
+          icon={<Stethoscope />}
+          title="Nessuna diagnosi registrata"
+          description="Le diagnosi del paziente compariranno qui."
+          action={
+            <Button type="button" size="sm" onClick={() => setAddModal(true)}>
+              <Plus />
+              Aggiungi diagnosi
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="space-y-3">
+          {diagnoses
+            .sort((a, b) => a.id - b.id)
+            .map((diagnosis) => {
+              const caresCount = diagnosis.cares?.length ?? 0;
+              return (
+                <ClinicalListItem
+                  key={diagnosis.id}
+                  icon={
+                    <IconBadge tone="primary">
+                      <Stethoscope />
+                    </IconBadge>
+                  }
+                  title={diagnosis.pathologyName}
+                  badge={
+                    caresCount > 0 && (
+                      <StatusPill tone="success">
+                        <Pill className="size-3" aria-hidden="true" />
+                        {caresCount} {caresCount === 1 ? "terapia" : "terapie"}
+                      </StatusPill>
+                    )
+                  }
+                  description={diagnosis.description}
+                  meta={
+                    (diagnosis.createdAt || diagnosis.doctor) && (
+                      <>
+                        {diagnosis.createdAt && (
+                          <ClinicalMeta icon={Calendar}>{formatClinicalDate(diagnosis.createdAt)}</ClinicalMeta>
+                        )}
+                        {diagnosis.doctor && (
+                          <ClinicalMeta icon={User}>
+                            Dott. {diagnosis.doctor.firstName} {diagnosis.doctor.lastName}
+                          </ClinicalMeta>
+                        )}
+                      </>
+                    )
+                  }
+                  actions={
+                    <>
+                      <RowAction
+                        label="Modifica diagnosi"
+                        onClick={() => {
+                          setSelectedDiagnosis(diagnosis);
+                          setUpdateModal(true);
+                        }}
+                      >
+                        <Pencil />
+                      </RowAction>
+                      <RowAction
+                        label="Elimina diagnosi"
+                        danger
+                        onClick={() => {
+                          setSelectedDiagnosis(diagnosis);
+                          setRemoveModal(true);
+                        }}
+                      >
+                        <Trash2 />
+                      </RowAction>
+                    </>
+                  }
+                />
+              );
+            })}
+        </ul>
+      )}
+    </div>
   );
 }

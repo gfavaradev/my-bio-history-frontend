@@ -9,8 +9,10 @@ import * as z from "zod";
 import { toast } from "react-hot-toast";
 import { login } from "@/lib/api/auth";
 import { UserRole } from "@/Types/Types";
-import { cn } from "@/lib/utils";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const loginSchema = z.object({
   email: z.string().email("Inserisci un'email valida"),
@@ -22,6 +24,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 export function LoginForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -75,26 +78,25 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-2">
-        <label 
-          htmlFor="email" 
-          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-        >
-          Email
-        </label>
-        <input
-          {...register("email")}
-          id="email"
-          type="email"
-          placeholder="nome@esempio.it"
-          className={cn(
-            "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all",
-            errors.email && "border-destructive focus-visible:ring-destructive"
-          )}
-          disabled={loading}
-          autoComplete="email"
-        />
+        <Label htmlFor="email">Email</Label>
+        <div className="relative">
+          <Mail
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            {...register("email")}
+            id="email"
+            type="email"
+            placeholder="nome@esempio.it"
+            className="pl-10"
+            aria-invalid={!!errors.email}
+            disabled={loading}
+            autoComplete="email"
+          />
+        </div>
         {errors.email && (
           <p className="text-xs font-medium text-destructive animate-in fade-in slide-in-from-top-1">
             {errors.email.message}
@@ -103,24 +105,41 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <label 
-          htmlFor="password" 
-          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-        >
-          Password
-        </label>
-        <input
-          {...register("password")}
-          id="password"
-          type="password"
-          placeholder="••••••••"
-          className={cn(
-            "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all",
-            errors.password && "border-destructive focus-visible:ring-destructive"
-          )}
-          disabled={loading}
-          autoComplete="current-password"
-        />
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="password">Password</Label>
+          <Link
+            href="/auth/forgot-password"
+            className="rounded-sm text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          >
+            Password dimenticata?
+          </Link>
+        </div>
+        <div className="relative">
+          <Lock
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            {...register("password")}
+            id="password"
+            type={showPassword ? "text" : "password"}
+            placeholder="••••••••"
+            className="px-10"
+            aria-invalid={!!errors.password}
+            disabled={loading}
+            autoComplete="current-password"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? "Nascondi password" : "Mostra password"}
+            aria-pressed={showPassword}
+            disabled={loading}
+            className="absolute top-1/2 right-1.5 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50"
+          >
+            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          </button>
+        </div>
         {errors.password && (
           <p className="text-xs font-medium text-destructive animate-in fade-in slide-in-from-top-1">
             {errors.password.message}
@@ -128,32 +147,16 @@ export function LoginForm() {
         )}
       </div>
 
-      <div className="flex items-center justify-end">
-        <Link 
-          href="/auth/forgot-password" 
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          Password dimenticata?
-        </Link>
-      </div>
-
-      <button
-        type="submit"
-        disabled={loading}
-        className={cn(
-          "inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 w-full active:scale-[0.98]",
-          loading && "cursor-not-allowed"
-        )}
-      >
+      <Button type="submit" size="lg" disabled={loading} className="w-full">
         {loading ? (
           <>
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="animate-spin" />
             Attendere...
           </>
         ) : (
           "Accedi"
         )}
-      </button>
+      </Button>
     </form>
   );
 }

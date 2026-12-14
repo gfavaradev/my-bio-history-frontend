@@ -3,18 +3,23 @@
 import React, { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Doctor, AppointmentCreateDTO } from "@/Types/Types";
 import { getAllDoctors } from "@/lib/api/doctor";
 import { addDoctorToPatient } from "@/lib/api/patient";
 import { createAppointment } from "@/lib/api/appointment";
-import { Stethoscope, MapPin, Search, User, CalendarDays, TextQuote } from "lucide-react";
+import { Stethoscope, MapPin, Search, CalendarDays, TextQuote, Loader2, CalendarCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
+import { EmptyState, InitialsAvatar, PageHeader } from "@/components/dashboard/primitives";
+import { DoctorCard, DoctorCardSkeleton } from "./DoctorCard";
 
 interface DoctorSearchProps {
     patientId: number;
 }
+
+const fieldIconClass = "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground";
 
 export default function DoctorSearch({ patientId }: DoctorSearchProps) {
     const [doctors, setDoctors] = useState<Doctor[]>([]);
@@ -86,119 +91,143 @@ export default function DoctorSearch({ patientId }: DoctorSearchProps) {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h2 className="text-3xl font-bold text-gray-800">Cerca un Dottore</h2>
-                <p className="text-gray-500">Trova il professionista più adatto alle tue esigenze.</p>
-            </div>
+            <PageHeader
+                icon={<Search />}
+                title="Cerca un Dottore"
+                description="Trova il professionista più adatto alle tue esigenze."
+            />
 
-            <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-4 gap-4 bg-white p-4 rounded-xl border shadow-sm">
-                <Input
-                    placeholder="Cognome"
-                    value={filters.lastName}
-                    onChange={(e) => setFilters({ ...filters, lastName: e.target.value })}
-                />
-                <Input
-                    placeholder="Luogo"
-                    value={filters.place}
-                    onChange={(e) => setFilters({ ...filters, place: e.target.value })}
-                />
-                <Input
-                    placeholder="Specializzazione"
-                    value={filters.specialization}
-                    onChange={(e) => setFilters({ ...filters, specialization: e.target.value })}
-                />
-                <Button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700">
-                    <Search className="mr-2 h-4 w-4" />
+            <form
+                onSubmit={handleSearch}
+                className="surface grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]"
+            >
+                <div className="relative">
+                    <Search className={fieldIconClass} />
+                    <Input
+                        placeholder="Cognome"
+                        aria-label="Cognome"
+                        className="pl-9"
+                        value={filters.lastName}
+                        onChange={(e) => setFilters({ ...filters, lastName: e.target.value })}
+                    />
+                </div>
+                <div className="relative">
+                    <MapPin className={fieldIconClass} />
+                    <Input
+                        placeholder="Luogo"
+                        aria-label="Luogo"
+                        className="pl-9"
+                        value={filters.place}
+                        onChange={(e) => setFilters({ ...filters, place: e.target.value })}
+                    />
+                </div>
+                <div className="relative">
+                    <Stethoscope className={fieldIconClass} />
+                    <Input
+                        placeholder="Specializzazione"
+                        aria-label="Specializzazione"
+                        className="pl-9"
+                        value={filters.specialization}
+                        onChange={(e) => setFilters({ ...filters, specialization: e.target.value })}
+                    />
+                </div>
+                <Button type="submit" disabled={loading} className="h-10">
+                    {loading ? <Loader2 className="animate-spin" /> : <Search />}
                     Cerca
                 </Button>
             </form>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {loading ? (
-                    <p className="col-span-full text-center py-10">Caricamento in corso...</p>
-                ) : doctors.length > 0 ? (
-                    doctors.map((doctor) => (
-                        <Card key={doctor.id} className="hover:shadow-lg transition-shadow cursor-pointer border-t-4 border-t-blue-500">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xl flex items-center gap-2">
-                                    <User className="h-5 w-5 text-blue-500" />
-                                    {doctor.firstName} {doctor.lastName}
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-2 text-sm text-gray-600">
-                                    <div className="flex items-center gap-2">
-                                        <Stethoscope className="h-4 w-4 text-gray-400" />
-                                        <span>{doctor.specialization}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <MapPin className="h-4 w-4 text-gray-400" />
-                                        <span>{doctor.place}, {doctor.province}</span>
-                                    </div>
-                                </div>
-                                <Dialog onOpenChange={(open) => { if(!open) setSelectedDoctor(null); }}>
-                                    <DialogTrigger asChild>
-                                        <Button variant="outline" className="w-full mt-4" onClick={() => setSelectedDoctor(doctor)}>
-                                            Vedi Profilo
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent className="sm:max-w-[425px]">
-                                        <DialogHeader>
-                                            <DialogTitle>Profilo Dottore & Prenotazione</DialogTitle>
-                                        </DialogHeader>
-                                        {selectedDoctor && (
-                                            <div className="space-y-4 py-4">
-                                                <div className="flex flex-col items-center text-center">
-                                                    <div className="h-20 w-20 bg-blue-100 rounded-full flex items-center justify-center mb-2">
-                                                        <User className="h-10 w-10 text-blue-600" />
-                                                    </div>
-                                                    <h3 className="text-xl font-bold">{selectedDoctor.firstName} {selectedDoctor.lastName}</h3>
-                                                    <p className="text-blue-600 font-medium">{selectedDoctor.specialization}</p>
-                                                </div>
-                                                
-                                                <div className="space-y-4 border-t pt-4">
-                                                    <div className="grid gap-2">
-                                                        <label className="text-sm font-medium flex items-center gap-2">
-                                                            <CalendarDays className="h-4 w-4 text-gray-400" />
-                                                            Data Appuntamento
-                                                        </label>
-                                                        <Input 
-                                                            type="datetime-local" 
-                                                            value={appointmentData.appointmentDate}
-                                                            onChange={(e) => setAppointmentData({...appointmentData, appointmentDate: e.target.value})}
-                                                        />
-                                                    </div>
-                                                    <div className="grid gap-2">
-                                                        <label className="text-sm font-medium flex items-center gap-2">
-                                                            <TextQuote className="h-4 w-4 text-gray-400" />
-                                                            Motivo della visita
-                                                        </label>
-                                                        <Input 
-                                                            placeholder="Esempio: Controllo annuale"
-                                                            value={appointmentData.reason}
-                                                            onChange={(e) => setAppointmentData({...appointmentData, reason: e.target.value})}
-                                                        />
-                                                    </div>
-                                                </div>
-
-                                                <Button 
-                                                    className="w-full mt-4 bg-green-600 hover:bg-green-700" 
-                                                    onClick={() => handleAssociateAndBook(selectedDoctor.id)}
-                                                    disabled={bookingLoading}
-                                                >
-                                                    {bookingLoading ? "Elaborazione..." : "Conferma e Fissa Appuntamento"}
-                                                </Button>
+            {loading ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" role="status" aria-label="Caricamento in corso...">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <DoctorCardSkeleton key={i} />
+                    ))}
+                </div>
+            ) : doctors.length > 0 ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {doctors.map((doctor) => (
+                        <DoctorCard key={doctor.id} doctor={doctor}>
+                            <Dialog onOpenChange={(open) => { if(!open) setSelectedDoctor(null); }}>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline" className="w-full" onClick={() => setSelectedDoctor(doctor)}>
+                                        Vedi Profilo
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="rounded-2xl bg-card shadow-(--shadow-elevated) sm:max-w-md">
+                                    <DialogHeader>
+                                        <DialogTitle>Profilo Dottore & Prenotazione</DialogTitle>
+                                        <DialogDescription className="sr-only">
+                                            Scegli data e motivo della visita per fissare un appuntamento.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    {selectedDoctor && (
+                                        <div className="space-y-5">
+                                            <div className="flex flex-col items-center gap-2 rounded-2xl border bg-muted/40 p-5 text-center">
+                                                <InitialsAvatar
+                                                    firstName={selectedDoctor.firstName}
+                                                    lastName={selectedDoctor.lastName}
+                                                    className="size-16 text-lg"
+                                                />
+                                                <h3 className="text-lg font-semibold text-foreground">
+                                                    Dott. {selectedDoctor.firstName} {selectedDoctor.lastName}
+                                                </h3>
+                                                {selectedDoctor.specialization && (
+                                                    <Badge variant="outline" className="rounded-full border-transparent bg-primary/10 text-primary">
+                                                        {selectedDoctor.specialization}
+                                                    </Badge>
+                                                )}
                                             </div>
-                                        )}
-                                    </DialogContent>
-                                </Dialog>
-                            </CardContent>
-                        </Card>
-                    ))
-                ) : (
-                    <p className="col-span-full text-center py-10 text-gray-400 italic">Nessun dottore trovato</p>
-                )}
-            </div>
+
+                                            <div className="space-y-4">
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="appointment-date">
+                                                        <CalendarDays className="size-4 text-muted-foreground" />
+                                                        Data Appuntamento
+                                                    </Label>
+                                                    <Input
+                                                        id="appointment-date"
+                                                        type="datetime-local"
+                                                        value={appointmentData.appointmentDate}
+                                                        onChange={(e) => setAppointmentData({...appointmentData, appointmentDate: e.target.value})}
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="appointment-reason">
+                                                        <TextQuote className="size-4 text-muted-foreground" />
+                                                        Motivo della visita
+                                                    </Label>
+                                                    <Input
+                                                        id="appointment-reason"
+                                                        placeholder="Esempio: Controllo annuale"
+                                                        value={appointmentData.reason}
+                                                        onChange={(e) => setAppointmentData({...appointmentData, reason: e.target.value})}
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            <Button
+                                                className="w-full"
+                                                size="lg"
+                                                onClick={() => handleAssociateAndBook(selectedDoctor.id)}
+                                                disabled={bookingLoading}
+                                            >
+                                                {bookingLoading ? <Loader2 className="animate-spin" /> : <CalendarCheck />}
+                                                {bookingLoading ? "Elaborazione..." : "Conferma e Fissa Appuntamento"}
+                                            </Button>
+                                        </div>
+                                    )}
+                                </DialogContent>
+                            </Dialog>
+                        </DoctorCard>
+                    ))}
+                </div>
+            ) : (
+                <EmptyState
+                    icon={<Search />}
+                    title="Nessun dottore trovato"
+                    description="Prova a modificare i filtri di ricerca."
+                />
+            )}
         </div>
     );
 }

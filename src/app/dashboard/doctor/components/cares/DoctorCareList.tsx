@@ -1,12 +1,13 @@
-import { ArrowUp, BookOpen, BookUp, ClipboardEdit, ClipboardMinus, ClipboardPlus, MoveUp } from "lucide-react";
-import DoctorToolsSection from "../shared/DoctorToolsSection";
+import { CalendarClock, Clock, Eye, Pencil, Pill, Plus, Stethoscope, Trash2, User } from "lucide-react";
 import { useState } from "react";
 import { Care, Diagnosis, Patient } from "@/Types/Types";
 import DoctorCareAddModal from "./DoctorCareAddModal";
 import DoctorCareUpdateModal from "./DoctorCareUpdateModal";
-import { toast } from "sonner";
 import DoctorCareRemoveModal from "./DoctorCareRemoveModal";
 import DoctorCareReadModal from "./DoctorCareReatModal";
+import { EmptyState, IconBadge } from "@/components/dashboard/primitives";
+import { Button } from "@/components/ui/button";
+import { ClinicalListItem, ClinicalListToolbar, ClinicalMeta, RowAction, StatusPill } from "../ui/ClinicalList";
 
 type DoctorCareListProps = {
   cares: Care[];
@@ -22,38 +23,10 @@ export default function DoctorCareList({ cares,diagnoses, selectedPatient, onCar
   const [selectedCare, setSelectedCare] = useState<Care | null>();
 
   return (
-    <main className="h-full w-full">
-      <div className="sticky top-0 z-10 flex justify-end rounded-md  ">
-        <div className="flex gap-3 rounded-md bg-gray-700/20 p-1 backdrop-blur-sm duration-700 hover:text-white hover:scale-120">
-          <DoctorToolsSection
-            active={addModal}
-            activeColor="bg-green-500"
-            label="Aggiungi"
-            icon={ClipboardPlus}
-            onClick={() => setAddModal(true)}
-          />
-          <DoctorToolsSection
-            active={updateModal}
-            activeColor="bg-green-500"
-            label="Modifica"
-            icon={ClipboardEdit}
-            onClick={() => {
-              if (!selectedCare) return toast.error("seleziona una terapia");
-              setUpdateModal(true);
-            }}
-          />
-          <DoctorToolsSection
-            active={removeModal}
-            activeColor="bg-red-500"
-            label="Rimuovi"
-            icon={ClipboardMinus}
-            onClick={() => {
-              if (!selectedCare) return toast.error("seleziona una terapia");
-              setRemoveModal(true);
-            }}
-          />
-        </div>
-      </div>
+    <div className="space-y-4">
+      {cares.length > 0 && (
+        <ClinicalListToolbar count={cares.length} addLabel="Aggiungi terapia" onAdd={() => setAddModal(true)} />
+      )}
       {addModal && selectedPatient && (
         <DoctorCareAddModal diagnoses={diagnoses} selectedPatient={selectedPatient} setAddModal={setAddModal} onCaresChange={onCaresChange} />
       )}
@@ -73,37 +46,94 @@ export default function DoctorCareList({ cares,diagnoses, selectedPatient, onCar
         />
       )}
       {readModal && selectedCare && selectedPatient &&<DoctorCareReadModal selectedPatient={selectedPatient} selectedCare={selectedCare} setReadModal={setReadModal} />}
-      {cares
-        .sort((a, b) => a.id - b.id)
-        .map((care: Care, i: number) => (
-          <div
-            key={care.id}
-            className={`relative ml-5 flex rounded-2xl border-b p-3 hover:cursor-pointer hover:bg-green-100/50 ${selectedCare?.id === cares[i].id && "bg-green-200/70 underline"}`}
-            onClick={() => {
-              if (selectedCare === cares[i]) return setSelectedCare(null);
-              setSelectedCare(cares[i]);
-            }}
-          >
-            <div
-              className="absolute -left-6 top-1/2 flex cursor-help flex-col font-bold"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!care) return;
-                setSelectedCare(care);
-                setReadModal(true);
-              }}
-            >
-              <BookOpen />
-            </div>
-            <div className="flex flex-col">
-              <span className="line-clamp-4 overflow-hidden text-ellipsis text-lg font-semibold">
-                {care.description}
-              </span>
-              <span className="text-sm text-gray-600">Frequenza giornaliera: {care.dailyFrequency}x</span>
-              <span className="text-sm text-gray-600">Durata: {care.durationDays} giorni</span>
-            </div>
-          </div>
-        ))}
-    </main>
+
+      {cares.length === 0 ? (
+        <EmptyState
+          icon={<Pill />}
+          title="Nessuna terapia registrata"
+          description="Le terapie prescritte al paziente compariranno qui."
+          action={
+            <Button type="button" size="sm" onClick={() => setAddModal(true)}>
+              <Plus />
+              Aggiungi terapia
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="space-y-3">
+          {cares
+            .sort((a, b) => a.id - b.id)
+            .map((care: Care) => {
+              // Solo per la visualizzazione della diagnosi associata (stesso criterio della modale di modifica).
+              const diagnosis =
+                diagnoses.find((d) => d.cares?.some((c) => c.id === care.id)) ??
+                diagnoses.find((d) => d.id === care.diagnosisId);
+              return (
+                <ClinicalListItem
+                  key={care.id}
+                  icon={
+                    <IconBadge tone="success">
+                      <Pill />
+                    </IconBadge>
+                  }
+                  title={<span className="line-clamp-2">{care.description}</span>}
+                  badge={
+                    diagnosis && (
+                      <StatusPill tone="primary">
+                        <Stethoscope className="size-3" aria-hidden="true" />
+                        {diagnosis.pathologyName}
+                      </StatusPill>
+                    )
+                  }
+                  meta={
+                    <>
+                      <ClinicalMeta icon={Clock}>Frequenza giornaliera: {care.dailyFrequency}x</ClinicalMeta>
+                      <ClinicalMeta icon={CalendarClock}>Durata: {care.durationDays} giorni</ClinicalMeta>
+                      {care.doctor && (
+                        <ClinicalMeta icon={User}>
+                          Dott. {care.doctor.firstName} {care.doctor.lastName}
+                        </ClinicalMeta>
+                      )}
+                    </>
+                  }
+                  actions={
+                    <>
+                      <RowAction
+                        label="Dettagli terapia"
+                        onClick={() => {
+                          if (!care) return;
+                          setSelectedCare(care);
+                          setReadModal(true);
+                        }}
+                      >
+                        <Eye />
+                      </RowAction>
+                      <RowAction
+                        label="Modifica terapia"
+                        onClick={() => {
+                          setSelectedCare(care);
+                          setUpdateModal(true);
+                        }}
+                      >
+                        <Pencil />
+                      </RowAction>
+                      <RowAction
+                        label="Elimina terapia"
+                        danger
+                        onClick={() => {
+                          setSelectedCare(care);
+                          setRemoveModal(true);
+                        }}
+                      >
+                        <Trash2 />
+                      </RowAction>
+                    </>
+                  }
+                />
+              );
+            })}
+        </ul>
+      )}
+    </div>
   );
 }

@@ -1,5 +1,6 @@
-import { cn } from "@/lib/utils";
 import React from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function DoctorModalInput({
   className,
@@ -9,11 +10,16 @@ export default function DoctorModalInput({
   className?: string;
   label: string;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label className="font-bold text-[#908E98]">{label}</label>
+  const autoId = React.useId();
+  const id = props.id ?? autoId;
 
-      <input {...props} className={cn("rounded-sm p-1 outline", className)} />
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <Label htmlFor={id} className="text-foreground">
+        {label}
+      </Label>
+
+      <Input {...props} id={id} className={className} />
     </div>
   );
 }

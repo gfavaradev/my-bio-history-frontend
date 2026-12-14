@@ -12,23 +12,24 @@ type Props = {
 
 export default function DoctorCareReadModal({ selectedCare, selectedPatient, setReadModal }: Props) {
   return (
-    <main className="flex">
-      <ModalBaseLayout
-        className="justify-center p-8 "
-        children2={<DoctorPatientInfo selectedPatient={selectedPatient}></DoctorPatientInfo>}
-        label="Dettagli terapia"
-        onClose={() => setReadModal(false)}
-      >
+    <ModalBaseLayout
+      children2={<DoctorPatientInfo selectedPatient={selectedPatient}></DoctorPatientInfo>}
+      label="Dettagli terapia"
+      onClose={() => setReadModal(false)}
+    >
+      <dl className="grid gap-3 sm:grid-cols-2 sm:[&>:first-child]:col-span-2">
         <DoctorModalReadOnlyField label="Descrizione" value={selectedCare.description} />
 
         <DoctorModalReadOnlyField label="Frequenza giornaliera" value={selectedCare.dailyFrequency} />
 
         <DoctorModalReadOnlyField label="Durata (giorni)" value={selectedCare.durationDays} />
+      </dl>
 
+      <div className="mt-auto flex justify-end border-t pt-4">
         <Button type="button" onClick={() => setReadModal(false)}>
           Chiudi
         </Button>
-      </ModalBaseLayout>
-    </main>
+      </div>
+    </ModalBaseLayout>
   );
 }

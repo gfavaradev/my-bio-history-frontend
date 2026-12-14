@@ -1,16 +1,28 @@
+import { cn } from "@/lib/utils";
 
 type DoctorHomeCardsProps = {
-    label: string;
-    active?: string;
-    onClick?: () => void
-}
+  label: string;
+  active?: string;
+  onClick?: () => void;
+};
 
+/** Voce del controllo segmentato (tab) della cartella clinica. */
 export default function DoctorHomeCards({ active, label, onClick }: DoctorHomeCardsProps) {
+  const isActive = active === label;
 
-
-    return (
-        <div className="">
-            <button onClick={onClick} className={`outline rounded-md p-1 w-34 text-center duration-500 cursor-pointer ${active === label && "bg-blue-900 text-white"}`}>{label}</button>
-        </div>
-    )
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={isActive}
+      className={cn(
+        "inline-flex h-8 shrink-0 items-center justify-center rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-all duration-200 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        isActive
+          ? "bg-card text-foreground shadow-sm dark:bg-accent"
+          : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {label}
+    </button>
+  );
 }

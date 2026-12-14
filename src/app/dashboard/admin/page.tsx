@@ -2,9 +2,21 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Edit2, Save, X } from "lucide-react";
+import { Pencil, RefreshCw, Search, ShieldUser, Stethoscope, UserRound, Users, UserX } from "lucide-react";
 import { getUsers, updateUser } from "@/lib/api/users";
 import { User, UserRole } from "@/Types/Types";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState, InitialsAvatar, PageHeader, StatCard } from "@/components/dashboard/primitives";
+
+/** Colore del badge per ruolo (solo presentazione). */
+const roleBadgeClass: Record<string, string> = {
+    [UserRole.ADMIN]: "bg-primary/10 text-primary",
+    [UserRole.DOCTOR]: "bg-info/12 text-info",
+    [UserRole.PATIENT]: "bg-success/12 text-success",
+};
 
 export default function AdminDashboardPage() {
     const [users, setUsers] = useState<User[]>([]);
@@ -79,82 +91,145 @@ export default function AdminDashboardPage() {
         }
     }
 
-    return (
-        <div>
-            <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-semibold">Pannello Admin</h2>
-                    <p className="text-sm text-slate-500">Gestisci gli utenti del sistema.</p>
-                </div>
+    const countRole = (role: UserRole) => users.filter((u) => String(u.role).toUpperCase() === role).length;
 
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Cerca per nome o email..."
-                        className="w-full sm:w-80 pl-3 py-2 border rounded-md text-sm"
-                    />
-                    <button onClick={fetchUsers} className="hidden sm:inline-flex items-center gap-2 px-3 py-2 bg-primary text-white rounded-md text-sm">
-                        Aggiorna
-                    </button>
-                </div>
+    return (
+        <div className="space-y-6">
+            <PageHeader
+                title="Pannello Admin"
+                description="Gestisci gli utenti del sistema."
+                icon={<ShieldUser />}
+                actions={
+                    <>
+                        <div className="relative w-full sm:w-72">
+                            <Search
+                                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cerca per nome o email..."
+                                aria-label="Cerca utenti"
+                                className="pl-9"
+                            />
+                        </div>
+                        <Button variant="outline" onClick={fetchUsers} className="hidden h-10 sm:inline-flex">
+                            <RefreshCw className={cn(loading && "animate-spin")} aria-hidden="true" />
+                            Aggiorna
+                        </Button>
+                    </>
+                }
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard icon={<Users />} label="Utenti totali" value={loading ? "—" : users.length} />
+                <StatCard icon={<UserRound />} tone="success" label="Pazienti" value={loading ? "—" : countRole(UserRole.PATIENT)} />
+                <StatCard icon={<Stethoscope />} tone="info" label="Medici" value={loading ? "—" : countRole(UserRole.DOCTOR)} />
+                <StatCard icon={<UserX />} tone="destructive" label="Eliminati" value={loading ? "—" : users.filter((u) => u.softDeleted).length} />
             </div>
 
-            <div className="bg-white border rounded-md overflow-auto">
-                <table className="min-w-full divide-y">
-                    <thead className="bg-slate-50">
-                        <tr>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Username</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Email</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Ruolo</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Creato</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Modificato</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Eliminato</th>
-                            <th className="px-4 py-3 text-right text-sm font-medium text-slate-600">Azioni</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                        {loading ? (
-                            <tr>
-                                <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-500">
-                                    Caricamento...
-                                </td>
+            <div className="surface overflow-hidden">
+                <div className="flex items-center justify-between gap-4 border-b px-5 py-4">
+                    <div>
+                        <h3 className="text-base font-semibold text-foreground">Utenti</h3>
+                        <p className="text-xs text-muted-foreground">
+                            {loading ? "Caricamento in corso" : `${filtered.length} ${filtered.length === 1 ? "risultato" : "risultati"}`}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[860px] text-sm">
+                        <thead className="bg-muted/50 text-xs tracking-wide text-muted-foreground uppercase">
+                            <tr className="border-b">
+                                <th scope="col" className="px-4 py-3 text-left font-medium">Username</th>
+                                <th scope="col" className="px-4 py-3 text-left font-medium">Email</th>
+                                <th scope="col" className="px-4 py-3 text-left font-medium">Ruolo</th>
+                                <th scope="col" className="px-4 py-3 text-left font-medium">Creato</th>
+                                <th scope="col" className="px-4 py-3 text-left font-medium">Modificato</th>
+                                <th scope="col" className="px-4 py-3 text-left font-medium">Eliminato</th>
+                                <th scope="col" className="px-4 py-3 text-right font-medium">Azioni</th>
                             </tr>
-                        ) : filtered.length === 0 ? (
-                            <tr>
-                                <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-500">
-                                    Nessun utente trovato.
-                                </td>
-                            </tr>
-                        ) : (
-                            filtered.map((u) => (
-                                <tr key={u.id}>
-                                    <td className="px-4 py-3 text-sm font-medium">{u.username}</td>
-                                    <td className="px-4 py-3 text-sm text-slate-600 break-all">{u.email}</td>
-                                    <td className="px-4 py-3 text-sm text-slate-600 break-all">{u.role}</td>
-                                    <td className="px-4 py-3 text-sm text-slate-500">
-                                        {new Date(u.createdAt).toLocaleString()}
-                                    </td>
-                                    <td className="px-4 py-3 text-sm text-slate-500">
-                                        {new Date(u.updatedAt).toLocaleString()}
-                                    </td>
-                                    <td className="px-4 py-3 text-sm">
-                                        {u.softDeleted ? (
-                                            <span className="text-red-600 font-medium">Sì</span>
-                                        ) : (
-                                            <span className="text-green-600 font-medium">No</span>
-                                        )}
-                                    </td>
-                                    <td className="px-4 py-3 text-right">
-                                        <button onClick={() => startEditing(u)} className="text-blue-600 hover:text-blue-800">
-                                            <Edit2 size={18} />
-                                        </button>
+                        </thead>
+                        <tbody className="divide-y">
+                            {loading ? (
+                                Array.from({ length: 5 }).map((_, i) => (
+                                    <tr key={i} aria-hidden="true">
+                                        <td className="px-4 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <Skeleton className="size-8 rounded-full" />
+                                                <Skeleton className="h-4 w-28" />
+                                            </div>
+                                        </td>
+                                        <td className="px-4 py-3"><Skeleton className="h-4 w-44" /></td>
+                                        <td className="px-4 py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                                        <td className="px-4 py-3"><Skeleton className="h-4 w-32" /></td>
+                                        <td className="px-4 py-3"><Skeleton className="h-4 w-32" /></td>
+                                        <td className="px-4 py-3"><Skeleton className="h-5 w-10 rounded-full" /></td>
+                                        <td className="px-4 py-3"><Skeleton className="ml-auto size-8 rounded-full" /></td>
+                                    </tr>
+                                ))
+                            ) : filtered.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className="p-4">
+                                        <EmptyState
+                                            icon={<Users />}
+                                            title="Nessun utente trovato."
+                                            description={search.trim() ? "Prova a modificare i termini di ricerca." : undefined}
+                                        />
                                     </td>
                                 </tr>
-                            ))
-                        )}
-                    </tbody>
-                </table>
+                            ) : (
+                                filtered.map((u) => (
+                                    <tr key={u.id} className="transition-colors hover:bg-muted/40">
+                                        <td className="px-4 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <InitialsAvatar firstName={u.username} className="size-8 text-xs" />
+                                                <span className="font-medium text-foreground">{u.username}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-4 py-3 break-all text-muted-foreground">{u.email}</td>
+                                        <td className="px-4 py-3">
+                                            <span
+                                                className={cn(
+                                                    "inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                                                    roleBadgeClass[String(u.role).toUpperCase()] ?? "bg-muted text-muted-foreground"
+                                                )}
+                                            >
+                                                {u.role}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                                            {new Date(u.createdAt).toLocaleString()}
+                                        </td>
+                                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                                            {new Date(u.updatedAt).toLocaleString()}
+                                        </td>
+                                        <td className="px-4 py-3">
+                                            {u.softDeleted ? (
+                                                <span className="inline-flex rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs font-semibold text-destructive">Sì</span>
+                                            ) : (
+                                                <span className="inline-flex rounded-full bg-success/12 px-2.5 py-0.5 text-xs font-semibold text-success">No</span>
+                                            )}
+                                        </td>
+                                        <td className="px-4 py-3 text-right">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => startEditing(u)}
+                                                aria-label={`Modifica ${u.username}`}
+                                                className="text-muted-foreground hover:text-primary"
+                                            >
+                                                <Pencil />
+                                            </Button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     );

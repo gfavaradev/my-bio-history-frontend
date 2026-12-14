@@ -2,10 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import {Edit2,Save,X,Upload,RefreshCw,FileText,Image as ImageIcon,Download,Trash2,Clock,AlertCircle} from "lucide-react";
+import { Pencil, Save, X, Upload, RefreshCw, FileText, FileImage, Download, Trash2, CircleAlert, Search, Loader2, CloudUpload } from "lucide-react";
 
 import { getAllUploads, updateUpload, softDeleteUpload, saveUpload } from "@/lib/api/uploadFile";
 import type { UploadFile as UploadFileType } from "@/Types/Types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState, IconBadge, PageHeader } from "@/components/dashboard/primitives";
+import { cn } from "@/lib/utils";
 
 export default function UploadFilePage() {
   const [uploadFiles, setUploadFiles] = useState<UploadFileType[]>([]);
@@ -150,9 +155,17 @@ export default function UploadFilePage() {
 
   const getFileIcon = (type?: string) => {
     if (type?.includes("pdf")) {
-      return <FileText size={24} className="text-red-500" />;
+      return (
+        <IconBadge tone="destructive">
+          <FileText />
+        </IconBadge>
+      );
     }
-    return <ImageIcon size={24} className="text-blue-500" />;
+    return (
+      <IconBadge tone="info">
+        <FileImage />
+      </IconBadge>
+    );
   };
 
   const getFileTypeLabel = (type?: string) => {
@@ -162,236 +175,217 @@ export default function UploadFilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100">
-      <div className="p-6 md:p-8 max-w-6xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">Gestione Documenti</h1>
-          <p className="text-slate-600">Carica e gestisci i tuoi documenti sanitari in modo sicuro</p>
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        icon={<FileText />}
+        title="Gestione Documenti"
+        description="Carica e gestisci i tuoi documenti sanitari in modo sicuro"
+      />
 
-        {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle size={20} className="text-red-600 flex-shrink-0 mt-0.5" />
-            <p className="text-red-800 text-sm">{error}</p>
-          </div>
+      {error && (
+        <div role="alert" className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-destructive">
+          <CircleAlert className="mt-0.5 size-5 shrink-0" />
+          <p className="text-sm font-medium">{error}</p>
+        </div>
+      )}
+
+      <div
+        onDragEnter={handleDrag}
+        onDragLeave={handleDrag}
+        onDragOver={handleDrag}
+        onDrop={handleDrop}
+        className={cn(
+          "relative rounded-2xl border-2 border-dashed p-8 text-center transition-colors duration-200 sm:p-12",
+          dragActive
+            ? "border-primary bg-primary/5"
+            : "border-border bg-muted/40 hover:border-primary/40"
         )}
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          onChange={handleFileUpload}
+          className="hidden"
+          disabled={uploading}
+        />
 
-        <div
-          onDragEnter={handleDrag}
-          onDragLeave={handleDrag}
-          onDragOver={handleDrag}
-          onDrop={handleDrop}
-          className={`mb-8 relative border-2 border-dashed rounded-xl p-12 text-center transition-all duration-200 ${
-            dragActive
-              ? "border-blue-500 bg-blue-50 shadow-lg"
-              : "border-slate-300 bg-white hover:border-blue-400"
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,.jpg,.jpeg,.png"
-            onChange={handleFileUpload}
-            className="hidden"
+        <div className="flex flex-col items-center gap-4">
+          <IconBadge size="lg" className={cn("size-14 rounded-2xl transition-transform duration-200", dragActive && "scale-105")}>
+            <CloudUpload />
+          </IconBadge>
+
+          <div className="space-y-1">
+            <p className="text-base font-semibold text-foreground sm:text-lg">
+              {dragActive
+                ? "Rilascia il file per caricarlo"
+                : "Trascina il documento qui"}
+            </p>
+            <p className="text-sm text-muted-foreground">PDF o JPEG, massimo 10 MB</p>
+          </div>
+
+          <Button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-          />
-
-          <div className="flex flex-col items-center gap-4">
-            <div
-              className={`p-4 rounded-full ${
-                dragActive ? "bg-blue-200" : "bg-blue-100"
-              } transition-colors`}
-            >
-              <Upload
-                size={32}
-                className={dragActive ? "text-blue-700" : "text-blue-600"}
-              />
-            </div>
-
-            <div>
-              <p className="text-xl font-semibold text-slate-900 mb-1">
-                {dragActive
-                  ? "Rilascia il file per caricarlo"
-                  : "Trascina il documento qui"}
-              </p>
-              <button
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading}
-                className="inline-flex items-center gap-2 px-6 py-2.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
-              >
-                <Upload size={18} />
-                Seleziona file
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-500 mt-2">
-            </p>
-          </div>
-
-          {uploading && (
-            <div className="absolute inset-0 bg-white/50 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <div className="flex flex-col items-center gap-3">
-                <RefreshCw size={24} className="text-blue-600 animate-spin" />
-                <span className="text-sm font-medium text-slate-700">Caricamento in corso...</span>
-              </div>
-            </div>
-          )}
+          >
+            <Upload />
+            Seleziona file
+          </Button>
         </div>
 
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <p className="text-sm text-slate-600">
-              {filtered.length} {filtered.length === 1 ? "documento" : "documenti"} trovati
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cerca documenti..."
-              className="w-full sm:w-64 px-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all bg-white"
-            />
-
-            <button
-              onClick={fetchUploadFiles}
-              disabled={loading}
-              className="p-2 text-slate-600 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Aggiorna lista"
-            >
-              <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
-            </button>
-          </div>
-        </div>
-
-        {loading && uploadFiles.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-md p-12 text-center">
-            <div className="flex flex-col items-center gap-3">
-              <RefreshCw size={32} className="text-blue-600 animate-spin" />
-              <p className="text-slate-700 font-medium">Caricamento documenti...</p>
-            </div>
-          </div>
-        ) : filtered.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-md p-12 text-center">
-            <div className="flex flex-col items-center gap-2">
-              <FileText size={32} className="text-slate-300" />
-              <p className="text-slate-600 font-medium">
-                {uploadFiles.length === 0
-                  ? "Nessun documento caricato"
-                  : "Nessun documento trovato"}
-              </p>
-              <p className="text-sm text-slate-500">
-                {uploadFiles.length === 0
-                  ? "Inizia caricando il tuo primo documento"
-                  : "Prova con una ricerca diversa"}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="bg-white rounded-xl shadow-md overflow-hidden border border-slate-200">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-slate-50 border-b border-slate-200">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Nome</th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase tracking-wider">Tipo</th>
-                    <th className="px-6 py-3 text-right text-xs font-semibold text-slate-700 uppercase tracking-wider">Azioni</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {filtered.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 bg-slate-100 rounded-lg flex-shrink-0">
-                            {getFileIcon(u.type)}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            {editingId === u.id ? (
-                              <input
-                                value={editData.name}
-                                onChange={(e) =>
-                                  setEditData({ ...editData, name: e.target.value })
-                                }
-                                className="w-full px-2 py-1 border border-blue-300 rounded-md focus:ring-2 focus:ring-blue-200 outline-none text-sm font-medium"
-                              />
-                            ) : (
-                              <p className="font-semibold text-slate-900 text-sm truncate">
-                                {u.name}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        {editingId === u.id ? (
-                          <span className="px-3 py-1 bg-slate-100 text-slate-700 rounded-full text-xs inline-block">
-                            {getFileTypeLabel(editData.type)}
-                          </span>
-                        ) : (
-                          <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold inline-block">
-                            {getFileTypeLabel(u.type)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="flex gap-2 justify-end items-center">
-                          {editingId === u.id ? (
-                            <>
-                              <button
-                                onClick={() => saveUploadFile(u.id)}
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-green-600 text-white text-xs font-semibold rounded-lg hover:bg-green-700 transition-colors"
-                                title="Salva"
-                              >
-                                <Save size={14} />
-                                Salva
-                              </button>
-                              <button
-                                onClick={cancelEditing}
-                                className="inline-flex items-center gap-1 px-3 py-2 bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-300 transition-colors"
-                                title="Annulla"
-                              >
-                                <X size={14} />
-                                Annulla
-                              </button>
-                            </>
-                          ) : (
-                            <>
-                              <button
-                                onClick={() => startEditing(u)}
-                                className="text-blue-600 hover:text-blue-700 p-2 hover:bg-blue-50 rounded transition-colors"
-                                title="Modifica nome"
-                              >
-                                <Edit2 size={16} />
-                              </button>
-                              <a
-                                href={u.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-slate-600 hover:text-slate-700 p-2 hover:bg-slate-200 rounded transition-colors"
-                                title="Scarica"
-                              >
-                                <Download size={16} />
-                              </a>
-                              <button
-                                onClick={() => handleDelete(u.id)}
-                                className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded transition-colors"
-                                title="Elimina"
-                              >
-                                <Trash2 size={16} />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {uploading && (
+          <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-card/70 backdrop-blur-sm">
+            <div role="status" className="flex flex-col items-center gap-3">
+              <Loader2 className="size-6 animate-spin text-primary" />
+              <span className="text-sm font-medium text-foreground">Caricamento in corso...</span>
             </div>
           </div>
         )}
       </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted-foreground">
+          <span className="font-semibold text-foreground">{filtered.length}</span>{" "}
+          {filtered.length === 1 ? "documento" : "documenti"} trovati
+        </p>
+
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <div className="relative flex-1 sm:w-64 sm:flex-none">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cerca documenti..."
+              aria-label="Cerca documenti"
+              className="pl-9"
+            />
+          </div>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={fetchUploadFiles}
+            disabled={loading}
+            aria-label="Aggiorna lista"
+            title="Aggiorna lista"
+          >
+            <RefreshCw className={cn(loading && "animate-spin")} />
+          </Button>
+        </div>
+      </div>
+
+      {loading && uploadFiles.length === 0 ? (
+        <div className="surface flex flex-col items-center gap-3 p-12 text-center" role="status">
+          <Loader2 className="size-8 animate-spin text-primary" />
+          <p className="text-sm font-medium text-muted-foreground">Caricamento documenti...</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          icon={<FileText />}
+          title={uploadFiles.length === 0
+            ? "Nessun documento caricato"
+            : "Nessun documento trovato"}
+          description={uploadFiles.length === 0
+            ? "Inizia caricando il tuo primo documento"
+            : "Prova con una ricerca diversa"}
+        />
+      ) : (
+        <ul className="surface divide-y overflow-hidden">
+          {filtered.map((u) => (
+            <li
+              key={u.id}
+              className="flex flex-col gap-3 p-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:gap-4 sm:px-5"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                {getFileIcon(u.type)}
+                <div className="min-w-0 flex-1 space-y-1">
+                  {editingId === u.id ? (
+                    <Input
+                      value={editData.name}
+                      onChange={(e) =>
+                        setEditData({ ...editData, name: e.target.value })
+                      }
+                      aria-label="Nome del documento"
+                      className="h-9"
+                    />
+                  ) : (
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {u.name}
+                    </p>
+                  )}
+                  {editingId === u.id ? (
+                    <Badge variant="outline" className="rounded-full border-transparent bg-muted px-2.5 text-muted-foreground">
+                      {getFileTypeLabel(editData.type)}
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="rounded-full border-transparent bg-primary/10 px-2.5 text-primary">
+                      {getFileTypeLabel(u.type)}
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center justify-end gap-1">
+                {editingId === u.id ? (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={cancelEditing}
+                      title="Annulla"
+                    >
+                      <X />
+                      Annulla
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => saveUploadFile(u.id)}
+                      title="Salva"
+                    >
+                      <Save />
+                      Salva
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => startEditing(u)}
+                      aria-label="Modifica nome"
+                      title="Modifica nome"
+                    >
+                      <Pencil />
+                    </Button>
+                    <Button asChild variant="ghost" size="icon">
+                      <a
+                        href={u.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Scarica"
+                        title="Scarica"
+                      >
+                        <Download />
+                      </a>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDelete(u.id)}
+                      aria-label="Elimina"
+                      title="Elimina"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15"
+                    >
+                      <Trash2 />
+                    </Button>
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

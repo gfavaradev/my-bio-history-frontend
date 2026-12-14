@@ -1,5 +1,7 @@
 import { LucideIcon } from "lucide-react";
 import React from "react";
+import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 type DoctorToolsSectionProps = {
   icon: LucideIcon;
   active?: boolean;
@@ -15,21 +17,24 @@ export default function DoctorToolsSection({
   onClick,
 }: DoctorToolsSectionProps) {
   return (
-    <div className="group relative">
-      <Icon
-        onClick={onClick}
-        className={`hover:scale-120 cursor-pointer  rounded-full duration-700 hover:text-blue-500
-          ${active ? `${activeColor} scale-110 ring-1` : ""}
-        `}
-      />
-      <span
-        className="duration-600 pointer-events-none absolute
-        -z-20 rounded bg-black px-2 py-1 text-xs 
-        text-white opacity-0
-        group-hover:-translate-x-11 group-hover:opacity-100"
-      >
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={label}
+          aria-pressed={active}
+          className={cn(
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg]:size-[18px]",
+            active && cn("bg-primary/10 text-primary", activeColor),
+          )}
+        >
+          <Icon aria-hidden="true" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6}>
         {label}
-      </span>
-    </div>
+      </TooltipContent>
+    </Tooltip>
   );
 }

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import DoctorModalInput from "../ui/DoctorModalInput";
 import DoctorModalInputTextArea from "../ui/DoctorModalInputTextArea";
 import { toast } from "sonner";
+import { ModalFooter } from "../ui/ClinicalList";
 
 type DoctorDiagnosisAddModalProps = {
   selectedPatient: Patient;
@@ -48,7 +49,7 @@ export default function DoctorDiagnosisAddModal({
 
   return (
     <ModalBaseLayout label="Aggiunta Diagnosi" onClose={() => setAddModal(false)}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="grid gap-4">
         <DoctorModalInput
           label="Patologia"
           type="text"
@@ -61,7 +62,12 @@ export default function DoctorDiagnosisAddModal({
           onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
         />
 
-        <Button type="submit">Aggiungi Diagnosi</Button>
+        <ModalFooter>
+          <Button type="button" variant="outline" onClick={() => setAddModal(false)}>
+            Annulla
+          </Button>
+          <Button type="submit">Aggiungi Diagnosi</Button>
+        </ModalFooter>
       </form>
     </ModalBaseLayout>
   );

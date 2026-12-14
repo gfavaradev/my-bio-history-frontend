@@ -4,10 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useTheme } from "next-themes";
-import { Moon, Sun, Bell, Lock, Globe, Eye, Smartphone, Mail, Languages } from "lucide-react";
+import { Moon, Sun, Bell, Lock, Globe, Eye, Smartphone, Mail, Languages, Settings as SettingsIcon, KeyRound, ShieldCheck, BellRing, FileText } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
     Dialog,
@@ -22,6 +21,16 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/components/language-provider";
+import { IconBadge, PageHeader } from "@/components/dashboard/primitives";
+
+/* Classi condivise per le sezioni e le righe delle impostazioni */
+const cardClass = "gap-0 py-0";
+const cardHeaderClass = "flex flex-row items-start gap-3.5 border-b p-5 sm:p-6";
+const rowClass = "flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-4";
+const rowTextClass = "flex min-w-0 flex-1 basis-52 items-center gap-3";
+const rowDescClass = "text-sm text-muted-foreground";
+const selectTriggerClass = "w-[140px] rounded-lg bg-card";
+const dialogClass = "rounded-2xl bg-card shadow-(--shadow-elevated)";
 
 export default function DashboardSettings() {
     const { theme, setTheme } = useTheme();
@@ -81,29 +90,34 @@ export default function DashboardSettings() {
     };
 
     return (
-        <div className="space-y-6 max-w-4xl">
-            <div>
-                <h2 className="text-3xl font-bold text-gray-800 dark:text-white">{t("settings")}</h2>
-                <p className="text-gray-500 dark:text-gray-400">{t("settings_desc")}</p>
-            </div>
+        <div className="w-full max-w-4xl space-y-6">
+            <PageHeader
+                icon={<SettingsIcon />}
+                title={t("settings")}
+                description={t("settings_desc")}
+            />
 
             <div className="grid grid-cols-1 gap-6">
                 {/* Aspetto e Tema */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Eye className="h-5 w-5 text-blue-500" />
-                            {t("appearance")}
-                        </CardTitle>
-                        <CardDescription>{t("appearance_desc")}</CardDescription>
+                <Card className={cardClass}>
+                    <CardHeader className={cardHeaderClass}>
+                        <IconBadge tone="primary">
+                            <Eye />
+                        </IconBadge>
+                        <div className="min-w-0 space-y-1">
+                            <CardTitle className="text-base">{t("appearance")}</CardTitle>
+                            <CardDescription>{t("appearance_desc")}</CardDescription>
+                        </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                {theme === 'dark' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-                                <div>
+                    <CardContent className="divide-y px-5 sm:px-6">
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    {theme === 'dark' ? <Moon /> : <Sun />}
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
                                     <Label htmlFor="dark-mode" className="font-semibold">{t("dark_mode")}</Label>
-                                    <p className="text-xs text-gray-500">{t("dark_mode_desc")}</p>
+                                    <p className={rowDescClass}>{t("dark_mode_desc")}</p>
                                 </div>
                             </div>
                             <Switch 
@@ -112,17 +126,18 @@ export default function DashboardSettings() {
                                 onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
                             />
                         </div>
-                        <Separator />
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <Smartphone className="h-5 w-5" />
-                                <div>
-                                    <Label className="font-semibold">{t("text_size")}</Label>
-                                    <p className="text-xs text-gray-500">{t("text_size_desc")}</p>
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    <Smartphone />
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
+                                    <Label htmlFor="text-size" className="font-semibold">{t("text_size")}</Label>
+                                    <p className={rowDescClass}>{t("text_size_desc")}</p>
                                 </div>
                             </div>
                             <Select value={textSize} onValueChange={setTextSize}>
-                                <SelectTrigger className="w-[120px]">
+                                <SelectTrigger id="text-size" className={selectTriggerClass}>
                                     <SelectValue placeholder="Seleziona" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -136,79 +151,100 @@ export default function DashboardSettings() {
                 </Card>
 
                 {/* Notifiche */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Bell className="h-5 w-5 text-orange-500" />
-                            {t("notifications")}
-                        </CardTitle>
-                        <CardDescription>{t("notif_desc")}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <Label className="font-semibold">{t("reminders")}</Label>
-                                <p className="text-xs text-gray-500">{t("reminders_desc")}</p>
-                            </div>
-                            <Switch defaultChecked />
+                <Card className={cardClass}>
+                    <CardHeader className={cardHeaderClass}>
+                        <IconBadge tone="warning">
+                            <Bell />
+                        </IconBadge>
+                        <div className="min-w-0 space-y-1">
+                            <CardTitle className="text-base">{t("notifications")}</CardTitle>
+                            <CardDescription>{t("notif_desc")}</CardDescription>
                         </div>
-                        <Separator />
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <Label className="font-semibold">{t("new_docs")}</Label>
-                                <p className="text-xs text-gray-500">{t("new_docs_desc")}</p>
+                    </CardHeader>
+                    <CardContent className="divide-y px-5 sm:px-6">
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    <BellRing />
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
+                                    <Label htmlFor="notif-reminders" className="font-semibold">{t("reminders")}</Label>
+                                    <p className={rowDescClass}>{t("reminders_desc")}</p>
+                                </div>
                             </div>
-                            <Switch defaultChecked />
+                            <Switch id="notif-reminders" defaultChecked />
+                        </div>
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    <FileText />
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
+                                    <Label htmlFor="notif-new-docs" className="font-semibold">{t("new_docs")}</Label>
+                                    <p className={rowDescClass}>{t("new_docs_desc")}</p>
+                                </div>
+                            </div>
+                            <Switch id="notif-new-docs" defaultChecked />
                         </div>
                     </CardContent>
                 </Card>
 
                 {/* Sicurezza */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Lock className="h-5 w-5 text-red-500" />
-                            {t("security")}
-                        </CardTitle>
-                        <CardDescription>{t("security_desc")}</CardDescription>
+                <Card className={cardClass}>
+                    <CardHeader className={cardHeaderClass}>
+                        <IconBadge tone="destructive">
+                            <Lock />
+                        </IconBadge>
+                        <div className="min-w-0 space-y-1">
+                            <CardTitle className="text-base">{t("security")}</CardTitle>
+                            <CardDescription>{t("security_desc")}</CardDescription>
+                        </div>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <Label className="font-semibold">{t("password")}</Label>
-                                <p className="text-xs text-gray-500">{t("password_last_change")}</p>
+                    <CardContent className="divide-y px-5 sm:px-6">
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    <KeyRound />
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
+                                    <p className="text-sm leading-none font-semibold">{t("password")}</p>
+                                    <p className={rowDescClass}>{t("password_last_change")}</p>
+                                </div>
                             </div>
                             <Dialog open={isPasswordModalOpen} onOpenChange={setIsPasswordModalOpen}>
                                 <DialogTrigger asChild>
                                     <Button variant="outline" size="sm">{t("change_password")}</Button>
                                 </DialogTrigger>
-                                <DialogContent>
+                                <DialogContent className={dialogClass}>
                                     <DialogHeader>
                                         <DialogTitle>{t("change_password")}</DialogTitle>
                                         <DialogDescription>
                                             Inserisci la tua password attuale e la nuova password.
                                         </DialogDescription>
                                     </DialogHeader>
-                                    <div className="space-y-4 py-4">
-                                        <div className="space-y-2">
-                                            <Label>{t("current_password")}</Label>
+                                    <div className="space-y-4 py-2">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="current-password">{t("current_password")}</Label>
                                             <Input 
+                                                id="current-password"
                                                 type="password" 
                                                 value={currentPassword}
                                                 onChange={(e) => setCurrentPassword(e.target.value)}
                                             />
                                         </div>
-                                        <div className="space-y-2">
-                                            <Label>{t("new_password")}</Label>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="new-password">{t("new_password")}</Label>
                                             <Input 
+                                                id="new-password"
                                                 type="password" 
                                                 value={newPassword}
                                                 onChange={(e) => setNewPassword(e.target.value)}
                                             />
                                         </div>
-                                        <div className="space-y-2">
-                                            <Label>{t("confirm_new_password")}</Label>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="confirm-password">{t("confirm_new_password")}</Label>
                                             <Input 
+                                                id="confirm-password"
                                                 type="password" 
                                                 value={confirmPassword}
                                                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -222,27 +258,32 @@ export default function DashboardSettings() {
                                 </DialogContent>
                             </Dialog>
                         </div>
-                        <Separator />
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <Label className="font-semibold">{t("email")}</Label>
-                                <p className="text-xs text-gray-500">{t("email_desc")}</p>
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    <Mail />
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
+                                    <p className="text-sm leading-none font-semibold">{t("email")}</p>
+                                    <p className={rowDescClass}>{t("email_desc")}</p>
+                                </div>
                             </div>
                             <Dialog open={isEmailModalOpen} onOpenChange={setIsEmailModalOpen}>
                                 <DialogTrigger asChild>
                                     <Button variant="outline" size="sm">{t("change_email")}</Button>
                                 </DialogTrigger>
-                                <DialogContent>
+                                <DialogContent className={dialogClass}>
                                     <DialogHeader>
                                         <DialogTitle>{t("change_email")}</DialogTitle>
                                         <DialogDescription>
                                             Inserisci il nuovo indirizzo email. Riceverai un'email di conferma.
                                         </DialogDescription>
                                     </DialogHeader>
-                                    <div className="space-y-4 py-4">
-                                        <div className="space-y-2">
-                                            <Label>{t("email")}</Label>
+                                    <div className="space-y-4 py-2">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="new-email">{t("email")}</Label>
                                             <Input 
+                                                id="new-email"
                                                 type="email" 
                                                 placeholder="nuova@email.com"
                                                 value={newEmail}
@@ -257,14 +298,18 @@ export default function DashboardSettings() {
                                 </DialogContent>
                             </Dialog>
                         </div>
-                        <Separator />
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <Label className="font-semibold">{t("two_factor")}</Label>
-                                <p className="text-xs text-gray-500">{t("two_factor_desc")}</p>
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    <ShieldCheck />
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
+                                    <p className="text-sm leading-none font-semibold">{t("two_factor")}</p>
+                                    <p className={rowDescClass}>{t("two_factor_desc")}</p>
+                                </div>
                             </div>
                             <div className="flex items-center gap-2">
-                                <Badge variant="secondary">{t("coming_soon")}</Badge>
+                                <Badge variant="outline" className="rounded-full border-transparent bg-info/12 px-2.5 text-info">{t("coming_soon")}</Badge>
                                 <Button variant="outline" size="sm" disabled>{t("configure")}</Button>
                             </div>
                         </div>
@@ -272,24 +317,28 @@ export default function DashboardSettings() {
                 </Card>
 
                 {/* Lingua e Regione */}
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                            <Globe className="h-5 w-5 text-green-500" />
-                            {t("language_region")}
-                        </CardTitle>
+                <Card className={cardClass}>
+                    <CardHeader className={cardHeaderClass}>
+                        <IconBadge tone="success">
+                            <Globe />
+                        </IconBadge>
+                        <div className="min-w-0 space-y-1 self-center">
+                            <CardTitle className="text-base">{t("language_region")}</CardTitle>
+                        </div>
                     </CardHeader>
-                    <CardContent>
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                                <Languages className="h-5 w-5" />
-                                <div>
-                                    <Label className="font-semibold">{t("lang_interface")}</Label>
-                                    <p className="text-xs text-gray-500">{t("lang_interface_desc")}</p>
+                    <CardContent className="divide-y px-5 sm:px-6">
+                        <div className={rowClass}>
+                            <div className={rowTextClass}>
+                                <IconBadge tone="muted" size="sm">
+                                    <Languages />
+                                </IconBadge>
+                                <div className="min-w-0 space-y-1">
+                                    <Label htmlFor="interface-language" className="font-semibold">{t("lang_interface")}</Label>
+                                    <p className={rowDescClass}>{t("lang_interface_desc")}</p>
                                 </div>
                             </div>
                             <Select value={language} onValueChange={(val) => setLanguage(val as any)}>
-                                <SelectTrigger className="w-[120px]">
+                                <SelectTrigger id="interface-language" className={selectTriggerClass}>
                                     <SelectValue placeholder="Lingua" />
                                 </SelectTrigger>
                                 <SelectContent>

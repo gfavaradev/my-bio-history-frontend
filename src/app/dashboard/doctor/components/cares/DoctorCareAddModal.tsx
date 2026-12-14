@@ -7,9 +7,9 @@ import { createCareByDoctor } from "@/lib/api/doctor";
 import DoctorModalInput from "../ui/DoctorModalInput";
 import DoctorModalInputTextArea from "../ui/DoctorModalInputTextArea";
 import { toast } from "sonner";
-import Select from "react-select";
-import { Label } from "radix-ui";
-import path from "path";
+import Select from "../ui/DoctorSelect";
+import { Label } from "@/components/ui/label";
+import { ModalFooter } from "../ui/ClinicalList";
 
 type DoctorCareAddModalProps = {
   selectedPatient: Patient;
@@ -55,19 +55,27 @@ export default function DoctorCareAddModal({
   }
   return (
     <ModalBaseLayout label="Aggiungi terapia" onClose={() => setAddModal(false)}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3 text-black">
-        <span>Associa ad una Diagnosi</span>
-        <Select
-          options={diagnoses.map((d) => ({ value: d.id, label: d.pathologyName }))}
-          
-          onChange={(option) => setFormData((prev) => ({ ...prev, diagnosisId: option!.value }))}
-        />
-        <DoctorModalInputTextArea
-          label="Descrizione"
-          placeholder="Es. antibiotico 500mg al bisogno"
-          value={formData.description}
-          onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-        />
+      <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
+          <Label htmlFor="care-add-diagnosis" className="text-foreground">
+            Associa ad una Diagnosi
+          </Label>
+          <Select
+            inputId="care-add-diagnosis"
+            placeholder="Seleziona una diagnosi"
+            options={diagnoses.map((d) => ({ value: d.id, label: d.pathologyName }))}
+            
+            onChange={(option) => setFormData((prev) => ({ ...prev, diagnosisId: option!.value }))}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <DoctorModalInputTextArea
+            label="Descrizione"
+            placeholder="Es. antibiotico 500mg al bisogno"
+            value={formData.description}
+            onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+          />
+        </div>
 
         <DoctorModalInput
           type="number"
@@ -87,7 +95,12 @@ export default function DoctorCareAddModal({
           onChange={(e) => setFormData((prev) => ({ ...prev, durationDays: Number(e.target.value) }))}
         />
 
-        <Button type="submit">Aggiungi Terapia</Button>
+        <ModalFooter className="sm:col-span-2">
+          <Button type="button" variant="outline" onClick={() => setAddModal(false)}>
+            Annulla
+          </Button>
+          <Button type="submit">Aggiungi Terapia</Button>
+        </ModalFooter>
       </form>
     </ModalBaseLayout>
   );

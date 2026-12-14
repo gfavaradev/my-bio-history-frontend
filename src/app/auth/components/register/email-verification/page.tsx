@@ -1,16 +1,27 @@
+import { Mail } from "lucide-react";
+import { IconBadge } from "@/components/dashboard/primitives";
+import { AuthCenteredLayout } from "../../auth-shell";
+
 export default function EmailVerification() {
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-zinc-900">
-            <div className="bg-white dark:bg-zinc-800 p-8 rounded-xl shadow-lg max-w-md text-center text-black dark:text-white">
-                <h1 className="text-2xl font-bold mb-4">
-                    Controlla la tua email
-                </h1>
-                <p>
-                    Ti abbiamo inviato un link per verificare il tuo indirizzo email.
-                    <br />
-                    Una volta verificato, potrai accedere.
-                </p>
+        <AuthCenteredLayout>
+            <div className="flex flex-col items-center gap-6 text-center">
+                <span className="rounded-3xl bg-primary/5 p-2.5 ring-1 ring-primary/10">
+                    <IconBadge size="lg" className="size-16 rounded-2xl [&_svg]:size-8">
+                        <Mail />
+                    </IconBadge>
+                </span>
+                <div className="space-y-2">
+                    <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                        Controlla la tua email
+                    </h1>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                        Ti abbiamo inviato un link per verificare il tuo indirizzo email.
+                        <br />
+                        Una volta verificato, potrai accedere.
+                    </p>
+                </div>
             </div>
-        </div>
+        </AuthCenteredLayout>
     );
 }

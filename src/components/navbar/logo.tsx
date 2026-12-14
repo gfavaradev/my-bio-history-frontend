@@ -1,10 +1,2 @@
-import Image from 'next/image'
-
-export const Logo = () => (
-   <Image
-      src="logo.png" 
-      width={75}
-      height={75}
-      alt="Picture of the author"
-    />
-);
+// Mantenuto per compatibilità: il logo ora vive in @/components/brand/logo.
+export { Logo, LogoMark } from "@/components/brand/logo";

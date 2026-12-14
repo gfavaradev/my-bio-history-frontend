@@ -1,13 +1,15 @@
 import { Allergy, AllergyFormData, AllergyUpdatePayload, Severity } from "@/Types/Types";
 import ModalBaseLayout from "../ui/ModalBaseLayout";
 import { FormEvent, useState } from "react";
-import Select from "react-select";
+import Select from "../ui/DoctorSelect";
 import { updateAllergyByDoctor } from "@/lib/api/doctor";
 import { useDoctor } from "../shared/DoctorProvider";
 import { Button } from "@/components/ui/button";
 import DoctorModalInput from "../ui/DoctorModalInput";
 import DoctorModalInputTextArea from "../ui/DoctorModalInputTextArea";
 import { toast } from "sonner";
+import { Label } from "@/components/ui/label";
+import { ModalFooter } from "../ui/ClinicalList";
 
 type DoctorAllergiesUpdateModalProps = {
   selectedAllergy: Allergy;
@@ -60,7 +62,7 @@ export default function DoctorAllergiesUpdateModal({
 
   return (
     <ModalBaseLayout label="Modifica Allergia" onClose={() => setUpdateModal(false)}>
-      <form onSubmit={sendData} className="flex flex-col gap-5">
+      <form onSubmit={sendData} className="grid gap-4 sm:grid-cols-2">
         <DoctorModalInput
           label="Allergene"
           type="text"
@@ -87,15 +89,12 @@ export default function DoctorAllergiesUpdateModal({
           }
         />
 
-        <DoctorModalInputTextArea
-          label="Note"
-          value={data.note}
-          onChange={(e) => setData((prev) => ({ ...prev, note: e.target.value }))}
-        />
-
-        <div className="flex flex-col">
-          <span className="font-light">Gravità</span>
+        <div className="flex min-w-0 flex-col gap-2">
+          <Label htmlFor="allergy-update-severity" className="text-foreground">
+            Gravità
+          </Label>
           <Select
+            inputId="allergy-update-severity"
             options={options}
             value={selected}
             onChange={(e) =>
@@ -108,7 +107,20 @@ export default function DoctorAllergiesUpdateModal({
           />
         </div>
 
-        <Button type="submit">Salva modifiche</Button>
+        <div className="sm:col-span-2">
+          <DoctorModalInputTextArea
+            label="Note"
+            value={data.note}
+            onChange={(e) => setData((prev) => ({ ...prev, note: e.target.value }))}
+          />
+        </div>
+
+        <ModalFooter className="sm:col-span-2">
+          <Button type="button" variant="outline" onClick={() => setUpdateModal(false)}>
+            Annulla
+          </Button>
+          <Button type="submit">Salva modifiche</Button>
+        </ModalFooter>
       </form>
     </ModalBaseLayout>
   );

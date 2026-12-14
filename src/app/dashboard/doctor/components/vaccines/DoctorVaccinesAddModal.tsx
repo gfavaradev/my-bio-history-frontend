@@ -6,6 +6,7 @@ import ModalBaseLayout from "../ui/ModalBaseLayout";
 import { Button } from "@/components/ui/button";
 import DoctorModalInput from "../ui/DoctorModalInput";
 import { toast } from "sonner";
+import { ModalFooter } from "../ui/ClinicalList";
 
 type VaccinesProps = {
   selectedPatient?: Patient;
@@ -41,7 +42,7 @@ export default function DoctorVaccinesAddModal({ selectedPatient, setModal, onVa
 
   return (
     <ModalBaseLayout label="Aggiunta vaccino" onClose={() => setModal(false)}>
-      <form onSubmit={sendData} className="relative flex flex-col gap-5 rounded-2xl bg-white p-5">
+      <form onSubmit={sendData} className="grid gap-4 sm:grid-cols-2">
         <DoctorModalInput
           label="Nome Vaccino"
           type="text"
@@ -88,7 +89,12 @@ export default function DoctorVaccinesAddModal({ selectedPatient, setModal, onVa
           }
         />
 
-        <Button type="submit">Aggiungi Vaccino</Button>
+        <ModalFooter className="sm:col-span-2">
+          <Button type="button" variant="outline" onClick={() => setModal(false)}>
+            Annulla
+          </Button>
+          <Button type="submit">Aggiungi Vaccino</Button>
+        </ModalFooter>
       </form>
     </ModalBaseLayout>
   );

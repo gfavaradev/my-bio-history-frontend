@@ -2,10 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Edit2, Save, X, Plus, Trash } from "lucide-react";
+import { Pencil, Save, X, Plus, Trash2, Syringe, RefreshCw, Search, CalendarDays, CalendarClock } from "lucide-react";
 import { getCurrentPatient } from "@/lib/api/patient";
 import { getVaccinesByPatientId, createVaccine, updateVaccine, softDeleteVaccine } from "@/lib/api/vaccine";
 import { Vaccine, Patient } from "@/Types/Types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState, IconBadge, PageHeader } from "@/components/dashboard/primitives";
+import { cn } from "@/lib/utils";
 
 export default function VaccinePage() {
     const [patient, setPatient] = useState<Patient | null>(null);
@@ -105,117 +112,158 @@ export default function VaccinePage() {
         }
     }
 
+    // Campi del form (stessi handler per creazione e modifica)
+    const renderFields = (idPrefix: string) => (
+        <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-2">
+                <Label htmlFor={`${idPrefix}-name`}>Nome</Label>
+                <Input id={`${idPrefix}-name`} value={editData.name} onChange={e => setEditData({ ...editData, name: e.target.value })} />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor={`${idPrefix}-type`}>Tipo</Label>
+                <Input id={`${idPrefix}-type`} value={editData.type} onChange={e => setEditData({ ...editData, type: e.target.value })} />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor={`${idPrefix}-date`}>Data Vaccinazione</Label>
+                <Input id={`${idPrefix}-date`} type="date" value={editData.vaccinationDate} onChange={e => setEditData({ ...editData, vaccinationDate: e.target.value })} />
+            </div>
+            <div className="grid gap-2">
+                <Label htmlFor={`${idPrefix}-booster`}>Rinnovo</Label>
+                <Input id={`${idPrefix}-booster`} type="date" value={editData.vaccinationBooster} onChange={e => setEditData({ ...editData, vaccinationBooster: e.target.value })} />
+            </div>
+        </div>
+    );
+
     return (
-        <div>
-            <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-semibold">Pannello Vaccini</h2>
-                    <p className="text-sm text-slate-500">Gestisci i tuoi vaccini.</p>
-                </div>
-                <div className="flex items-center gap-3 w-full sm:w-auto">
-                    <input
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        placeholder="Cerca per nome o tipo"
-                        className="w-full sm:w-80 pl-3 py-2 border rounded-md text-sm"
-                    />
-                    <button onClick={fetchPatientAndVaccines} className="hidden sm:inline-flex items-center gap-2 px-3 py-2 bg-primary text-white rounded-md text-sm">
-                        Aggiorna
-                    </button>
-                    <button onClick={() => { setCreating(true); setEditingId(null); setEditData({ name: "", vaccinationBooster: "", type: "", vaccinationDate: "", createdAt: "" }); }}
-                        className="inline-flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-md text-sm">
-                        <Plus size={16} /> Nuovo
-                    </button>
-                </div>
+        <div className="space-y-6">
+            <PageHeader
+                icon={<Syringe />}
+                title="Pannello Vaccini"
+                description="Gestisci i tuoi vaccini."
+                actions={
+                    <>
+                        <Button variant="outline" onClick={fetchPatientAndVaccines} className="hidden sm:inline-flex">
+                            <RefreshCw className={cn(loading && "animate-spin")} />
+                            Aggiorna
+                        </Button>
+                        <Button onClick={() => { setCreating(true); setEditingId(null); setEditData({ name: "", vaccinationBooster: "", type: "", vaccinationDate: "", createdAt: "" }); }}>
+                            <Plus /> Nuovo
+                        </Button>
+                    </>
+                }
+            />
+
+            <div className="relative sm:max-w-sm">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Cerca per nome o tipo"
+                    aria-label="Cerca per nome o tipo"
+                    className="pl-9"
+                />
             </div>
 
-            <div className="bg-white border rounded-md overflow-auto">
-                <table className="min-w-full divide-y">
-                    <thead className="bg-slate-50">
-                        <tr>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Nome</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Tipo</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Data Vaccinazione</th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-slate-600">Rinnovo</th>
-                            <th className="px-4 py-3 text-right text-sm font-medium text-slate-600">Azioni</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                        {loading ? (
-                            <tr>
-                                <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">Caricamento...</td>
-                            </tr>
-                        ) : (
-                            <>
-                                {creating && (
-                                    <tr>
-                                        <td className="px-4 py-3 text-sm font-medium">
-                                            <input value={editData.name} onChange={e => setEditData({ ...editData, name: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                        </td>
-                                        <td className="px-4 py-3 text-sm text-slate-600">
-                                            <input value={editData.type} onChange={e => setEditData({ ...editData, type: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                        </td>
-                                        <td className="px-4 py-3 text-sm text-slate-500">
-                                            <input type="date" value={editData.vaccinationDate} onChange={e => setEditData({ ...editData, vaccinationDate: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                        </td>
-                                        <td className="px-4 py-3 text-sm text-slate-500">
-                                            <input type="date" value={editData.vaccinationBooster} onChange={e => setEditData({ ...editData, vaccinationBooster: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                        </td>
-                                        <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                                            <button onClick={addVaccine} className="text-green-600 hover:text-green-800"><Save size={18} /></button>
-                                            <button onClick={cancelEditing} className="text-red-600 hover:text-red-800"><X size={18} /></button>
-                                        </td>
-                                    </tr>
-                                )}
+            {loading ? (
+                <div className="surface divide-y overflow-hidden" role="status" aria-label="Caricamento...">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="flex items-center gap-4 p-4 sm:p-5">
+                            <Skeleton className="size-10 shrink-0 rounded-xl" />
+                            <div className="flex-1 space-y-2">
+                                <Skeleton className="h-4 w-40 max-w-full" />
+                                <Skeleton className="h-3 w-56 max-w-full" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <>
+                    {creating && (
+                        <div className="surface space-y-5 p-5 animate-in fade-in slide-in-from-top-2 sm:p-6">
+                            <div className="flex items-center gap-3">
+                                <IconBadge tone="success" size="sm">
+                                    <Plus />
+                                </IconBadge>
+                                <h3 className="text-base font-semibold text-foreground">Nuovo vaccino</h3>
+                            </div>
+                            {renderFields("new-vaccine")}
+                            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                <Button variant="outline" onClick={cancelEditing}>
+                                    <X /> Annulla
+                                </Button>
+                                <Button onClick={addVaccine}>
+                                    <Save /> Salva
+                                </Button>
+                            </div>
+                        </div>
+                    )}
 
-                                {filtered.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">Nessun vaccino trovato.</td>
-                                    </tr>
-                                ) : (
-                                    filtered.map(v => (
-                                        <tr key={v.id}>
-                                            <td className="px-4 py-3 text-sm font-medium">
-                                                {editingId === v.id ? (
-                                                    <input value={editData.name} onChange={e => setEditData({ ...editData, name: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                                ) : v.name}
-                                            </td>
-                                            <td className="px-4 py-3 text-sm text-slate-600">
-                                                {editingId === v.id ? (
-                                                    <input value={editData.type} onChange={e => setEditData({ ...editData, type: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                                ) : v.type}
-                                            </td>
-                                            <td className="px-4 py-3 text-sm text-slate-500">
-                                                {editingId === v.id ? (
-                                                    <input type="date" value={editData.vaccinationDate} onChange={e => setEditData({ ...editData, vaccinationDate: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                                ) : v.vaccinationDate ? new Date(v.vaccinationDate).toLocaleDateString() : ""}
-                                            </td>
-                                            <td className="px-4 py-3 text-sm text-slate-500">
-                                                {editingId === v.id ? (
-                                                    <input type="date" value={editData.vaccinationBooster} onChange={e => setEditData({ ...editData, vaccinationBooster: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                                                ) : v.vaccinationBooster ? new Date(v.vaccinationBooster).toLocaleDateString() : ""}
-                                            </td>
-                                            <td className="px-4 py-3 text-right flex gap-2 justify-end">
-                                                {editingId === v.id ? (
-                                                    <>
-                                                        <button onClick={() => saveVaccine(v.id)} className="text-green-600 hover:text-green-800"><Save size={18} /></button>
-                                                        <button onClick={cancelEditing} className="text-red-600 hover:text-red-800"><X size={18} /></button>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <button onClick={() => startEditing(v)} className="text-blue-600 hover:text-blue-800"><Edit2 size={18} /></button>
-                                                        <button onClick={() => deleteVaccine(v.id)} className="text-red-600 hover:text-red-800"><Trash size={18} /></button>
-                                                    </>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))
-                                )}
-                            </>
-                        )}
-                    </tbody>
-                </table>
-            </div>
+                    {filtered.length === 0 ? (
+                        <EmptyState icon={<Syringe />} title="Nessun vaccino trovato." />
+                    ) : (
+                        <ul className="surface divide-y overflow-hidden">
+                            {filtered.map(v => (
+                                <li key={v.id} className="p-4 transition-colors hover:bg-muted/40 sm:p-5">
+                                    {editingId === v.id ? (
+                                        <div className="space-y-4">
+                                            {renderFields(`vaccine-${v.id}`)}
+                                            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                                <Button variant="outline" onClick={cancelEditing}>
+                                                    <X /> Annulla
+                                                </Button>
+                                                <Button onClick={() => saveVaccine(v.id)}>
+                                                    <Save /> Salva
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div className="flex items-start gap-4">
+                                            <IconBadge tone="info">
+                                                <Syringe />
+                                            </IconBadge>
+                                            <div className="min-w-0 flex-1 space-y-1.5">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <p className="font-semibold text-foreground">{v.name}</p>
+                                                    {v.type && (
+                                                        <Badge variant="outline" className="rounded-full border-transparent bg-muted px-2.5 text-muted-foreground">
+                                                            {v.type}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                                                    <span className="flex items-center gap-1.5">
+                                                        <CalendarDays className="size-4" />
+                                                        Vaccinazione: {v.vaccinationDate ? new Date(v.vaccinationDate).toLocaleDateString() : "-"}
+                                                    </span>
+                                                    <span className="flex items-center gap-1.5">
+                                                        <CalendarClock className="size-4" />
+                                                        Rinnovo: {v.vaccinationBooster ? new Date(v.vaccinationBooster).toLocaleDateString() : "-"}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div className="flex shrink-0 gap-1">
+                                                <Button variant="ghost" size="icon" onClick={() => startEditing(v)} aria-label="Modifica" title="Modifica">
+                                                    <Pencil />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    onClick={() => deleteVaccine(v.id)}
+                                                    aria-label="Elimina"
+                                                    title="Elimina"
+                                                    className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15"
+                                                >
+                                                    <Trash2 />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </>
+            )}
         </div>
     );
 }

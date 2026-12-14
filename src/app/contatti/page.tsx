@@ -2,35 +2,39 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Logo } from "@/components/navbar/logo";
+import { toast } from "react-hot-toast";
+import { CheckCircle2, Clock, Loader2, Mail, MapPin, Phone, Send } from "lucide-react";
+import Navbar from "@/components/navbar/navbar";
+import Footer from "@/components/footer/footer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
-/* =========================
-   NAVBAR
-========================= */
-function ContattiNav() {
-  return (
-    <nav className="w-full p-4 shadow-md bg-[#244673]">
-      <div className="mx-auto flex items-center justify-between max-w-(--breakpoint-xl) px-4 sm:px-6 lg:px-0 text-white">
-        {/* SINISTRA */}
-        <div className="flex items-center gap-4">
-          <Logo />
-
-          <Link href="/" className="font-semibold hover:text-blue-200">
-            Home
-          </Link>
-        </div>
-
-        {/* DESTRA - ACCEDI */}
-        <Link
-          href="/auth"
-          className="hidden sm:inline-flex items-center justify-center px-4 py-2 border border-white text-white rounded-md hover:bg-white hover:text-[#244673] transition"
-        >
-          Accedi
-        </Link>
-      </div>
-    </nav>
-  );
-}
+const contactInfo = [
+  {
+    icon: MapPin,
+    label: "Indirizzo",
+    value: "Via della Salute 123, 00100 Roma (RM)",
+  },
+  {
+    icon: Phone,
+    label: "Telefono",
+    value: "0923-254658",
+    href: "tel:+390923254658",
+  },
+  {
+    icon: Mail,
+    label: "Email",
+    value: "amministrazionemybiohistory@gmail.com",
+    href: "mailto:amministrazionemybiohistory@gmail.com",
+  },
+  {
+    icon: Clock,
+    label: "Orari",
+    value: "Lun–Ven: 08:00–18:00",
+  },
+];
 
 /* =========================
    PAGINA CONTATTI
@@ -65,14 +69,14 @@ export default function Contatti() {
     e.preventDefault();
 
     if (!formData.consenso) {
-      alert("Devi accettare la Privacy Policy.");
+      toast.error("Devi accettare la Privacy Policy.");
       return;
     }
 
     setLoading(true);
     try {
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/contact`,
+        "/api/contact",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -88,7 +92,7 @@ export default function Contatti() {
 
       setSubmitted(true);
     } catch (err: any) {
-      alert(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -96,116 +100,152 @@ export default function Contatti() {
 
   return (
     <>
-      <ContattiNav />
+      <Navbar />
 
-      <main className="flex flex-col min-h-screen">
-        {/* INFO */}
-        <section className="bg-white text-black py-16 px-4 border-b">
-          <div className="max-w-4xl mx-auto text-center md:text-left">
-            <h1 className="text-3xl font-bold mb-6 text-center">
-              Contattaci
-            </h1>
+      <main className="relative isolate flex-1">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px]">
+          <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
+          <div className="absolute -top-32 left-1/2 h-[380px] w-[680px] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl" />
+        </div>
 
-            <h2 className="text-xl font-semibold mb-4">
-              Informazioni di contatto
-            </h2>
-
-            <p className="font-semibold">MY-BIO-HISTORY</p>
-            <p>Via della Salute 123, 00100 Roma (RM)</p>
-
-            <p className="mt-2">
-              📞{" "}
-              <a
-                href="tel:+390923254658"
-                className="text-blue-600 hover:underline"
-              >
-                0923-254658
-              </a>
+        <div className="mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 lg:px-8 lg:pt-16">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-semibold tracking-wide text-primary uppercase">Contatti</p>
+            <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl">Contattaci</h1>
+            <p className="mt-4 text-lg text-muted-foreground">
+              Hai domande sulla piattaforma o sul tuo account? Scrivici: ti risponderemo al più presto.
             </p>
-
-            <p>
-              📧{" "}
-              <a
-                href="mailto:amministrazionemybiohistory@gmail.com"
-                className="text-blue-600 hover:underline"
-              >
-                amministrazionemybiohistory@gmail.com
-              </a>
-            </p>
-
-            <p className="mt-2">🕒 Lun–Ven: 08:00–18:00</p>
           </div>
-        </section>
 
-        {/* FORM */}
-        <section className="bg-white text-black py-16 px-4 flex-grow">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-xl font-semibold mb-4">
-              Scrivici un messaggio
-            </h2>
+          <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+            {/* INFO */}
+            <section className="bg-brand-gradient relative overflow-hidden rounded-3xl p-7 text-white shadow-(--shadow-elevated) sm:p-8">
+              <div aria-hidden className="bg-grid absolute inset-0 opacity-25 [mask-image:radial-gradient(ellipse_at_bottom_right,black_10%,transparent_70%)]" />
+              <div className="relative">
+                <h2 className="text-xl font-semibold">Informazioni di contatto</h2>
+                <p className="mt-1 text-sm font-medium tracking-wide text-white/70">MY-BIO-HISTORY</p>
 
-            {submitted ? (
-              <p className="text-green-600 font-semibold">
-                ✅ Grazie! Ti risponderemo al più presto.
-              </p>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <input
-                  type="text"
-                  name="nome"
-                  placeholder="Nome e Cognome"
-                  required
-                  className="w-full border px-3 py-2 rounded"
-                  onChange={handleChange}
-                />
+                <ul className="mt-8 space-y-6">
+                  {contactInfo.map(({ icon: Icon, label, value, href }) => (
+                    <li key={label} className="flex items-start gap-4">
+                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20">
+                        <Icon className="size-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-medium tracking-wide text-white/60 uppercase">{label}</p>
+                        {href ? (
+                          <a href={href} className="font-medium break-all underline-offset-4 hover:underline">
+                            {value}
+                          </a>
+                        ) : (
+                          <p className="font-medium">{value}</p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
 
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Email"
-                  required
-                  className="w-full border px-3 py-2 rounded"
-                  onChange={handleChange}
-                />
-
-                <textarea
-                  name="messaggio"
-                  rows={4}
-                  placeholder="Messaggio"
-                  required
-                  className="w-full border px-3 py-2 rounded"
-                  onChange={handleChange}
-                />
-
-                <label className="flex items-start gap-2">
-                  <input
-                    type="checkbox"
-                    name="consenso"
-                    onChange={handleChange}
-                  />
-                  <span>
-                    Accetto la{" "}
-                    <Link
-                      href="/privacy-policy"
-                      className="text-blue-600 underline"
-                    >
-                      Privacy Policy
-                    </Link>
+            {/* FORM */}
+            <section className="surface p-6 sm:p-8">
+              {submitted ? (
+                <div className="flex h-full flex-col items-center justify-center gap-4 py-12 text-center animate-in fade-in zoom-in-95">
+                  <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-success/12 text-success">
+                    <CheckCircle2 className="size-7" />
                   </span>
-                </label>
+                  <div>
+                    <h2 className="text-xl font-semibold text-foreground">Messaggio inviato</h2>
+                    <p className="mt-1 text-muted-foreground">Grazie! Ti risponderemo al più presto.</p>
+                  </div>
+                  <Button asChild variant="outline" className="mt-2">
+                    <Link href="/">Torna alla home</Link>
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <h2 className="text-xl font-semibold text-foreground">Scrivici un messaggio</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">Tutti i campi sono obbligatori.</p>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition"
-                >
-                  {loading ? "Invio..." : "Invia"}
-                </button>
-              </form>
-            )}
+                  <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="nome">Nome e Cognome</Label>
+                        <Input
+                          id="nome"
+                          type="text"
+                          name="nome"
+                          placeholder="Mario Rossi"
+                          required
+                          autoComplete="name"
+                          onChange={handleChange}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          name="email"
+                          placeholder="nome@esempio.it"
+                          required
+                          autoComplete="email"
+                          onChange={handleChange}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="messaggio">Messaggio</Label>
+                      <Textarea
+                        id="messaggio"
+                        name="messaggio"
+                        rows={5}
+                        placeholder="Come possiamo aiutarti?"
+                        required
+                        className="min-h-32 resize-y"
+                        onChange={handleChange}
+                      />
+                    </div>
+
+                    <label className="flex cursor-pointer items-start gap-3 text-sm text-muted-foreground">
+                      <input
+                        type="checkbox"
+                        name="consenso"
+                        onChange={handleChange}
+                        className="mt-0.5 size-4 shrink-0 cursor-pointer rounded accent-primary"
+                      />
+                      <span>
+                        Accetto la{" "}
+                        <Link href="/privacy-policy" className="font-medium text-primary underline-offset-4 hover:underline">
+                          Privacy Policy
+                        </Link>
+                      </span>
+                    </label>
+
+                    <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto">
+                      {loading ? (
+                        <>
+                          <Loader2 className="animate-spin" />
+                          Invio...
+                        </>
+                      ) : (
+                        <>
+                          Invia
+                          <Send />
+                        </>
+                      )}
+                    </Button>
+                  </form>
+                </>
+              )}
+            </section>
           </div>
-        </section>
+        </div>
       </main>
+
+      <Footer />
     </>
   );
 }

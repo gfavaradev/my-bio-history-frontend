@@ -6,6 +6,7 @@ import { useDoctor } from "../shared/DoctorProvider";
 import { Button } from "@/components/ui/button";
 import DoctorModalInput from "../ui/DoctorModalInput";
 import { toast } from "sonner";
+import { ModalFooter } from "../ui/ClinicalList";
 
 type DoctorVaccinesUpdateModalProps = {
   selectedVaccine: Vaccine;
@@ -48,7 +49,7 @@ export default function DoctorVaccinesUpdateModal({
 
   return (
     <ModalBaseLayout label="Aggiorna vaccino" onClose={() => setUpdateVaccineModal(false)}>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
         <DoctorModalInput
           label="Nome"
           type="text"
@@ -89,7 +90,12 @@ export default function DoctorVaccinesUpdateModal({
           }
         />
 
-        <Button type="submit">Salva modifiche</Button>
+        <ModalFooter className="sm:col-span-2">
+          <Button type="button" variant="outline" onClick={() => setUpdateVaccineModal(false)}>
+            Annulla
+          </Button>
+          <Button type="submit">Salva modifiche</Button>
+        </ModalFooter>
       </form>
     </ModalBaseLayout>
   );

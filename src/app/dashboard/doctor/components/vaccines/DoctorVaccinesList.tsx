@@ -1,11 +1,20 @@
 import { useState } from "react";
 
-import { motion } from "framer-motion";
-import { ClipboardEdit, ClipboardMinus, ClipboardPlus, Notebook } from "lucide-react";
+import { Calendar, CalendarClock, Pencil, Plus, Syringe, Trash2, User } from "lucide-react";
 import { Patient, Vaccine } from "@/Types/Types";
 import DoctorVaccinesPatientAdd from "./DoctorVaccinesAddModal";
 import DoctorVaccinesUpdateModal from "./DoctorVaccinesUpdateModal";
 import DoctorVaccineRemoveModal from "./DoctorVaccineRemoveModal";
+import { EmptyState, IconBadge } from "@/components/dashboard/primitives";
+import { Button } from "@/components/ui/button";
+import {
+  ClinicalListItem,
+  ClinicalListToolbar,
+  ClinicalMeta,
+  RowAction,
+  StatusPill,
+  formatClinicalDate,
+} from "../ui/ClinicalList";
 
 export default function DoctorVaccinesList({
   vaccines,
@@ -24,49 +33,10 @@ export default function DoctorVaccinesList({
 
   console.log(selectedVaccine, "testing");
   return (
-    <div className="">
-      <div className="flex justify-end">
-        <div className="group relative">
-          <ClipboardPlus
-            className={` cursor-pointer rounded-full duration-700 ${addModal && "bg-green-500 ring-1"}`}
-            onClick={() => setAddModal(true)}
-          />
-          <span
-            className={`duration-600 pointer-events-none absolute -z-20
-                      rounded bg-black px-2 py-1 text-xs text-white 
-                     opacity-0 group-hover:-translate-y-12 group-hover:opacity-100 `}
-          >
-            Aggiungi
-          </span>
-        </div>
-
-        <div className="group  relative">
-          <ClipboardEdit
-            className={`cursor-pointer rounded-full duration-700 ${updateVaccineModal && "bg-green-500 ring-1"}`}
-            onClick={() => setUpdateVaccineModal(true)}
-          />
-          <span
-            className={`duration-600 pointer-events-none absolute -z-20
-                      rounded bg-black px-2 py-1 text-xs text-white 
-                     opacity-0 group-hover:-translate-y-12 group-hover:opacity-100 `}
-          >
-            Modifica
-          </span>
-        </div>
-        <div className="group  relative ">
-          <ClipboardMinus
-            className={`cursor-pointer rounded-full duration-700 ${removeVaccineModal && "bg-green-500 ring-1"}`}
-            onClick={() => setRemoveVaccineModal(true)}
-          />
-          <span
-            className={`duration-600 pointer-events-none absolute -z-20
-                      rounded bg-black px-2 py-1 text-xs text-white 
-                     opacity-0 group-hover:-translate-y-12 group-hover:opacity-100 `}
-          >
-            Rimuovi
-          </span>
-        </div>
-      </div>
+    <div className="space-y-4">
+      {vaccines.length > 0 && (
+        <ClinicalListToolbar count={vaccines.length} addLabel="Aggiungi vaccino" onAdd={() => setAddModal(true)} />
+      )}
       {addModal && <DoctorVaccinesPatientAdd selectedPatient={selectedPatient} setModal={setAddModal} onVaccineChange={onVaccineChange} />}
       {updateVaccineModal && selectedVaccine && (
         <DoctorVaccinesUpdateModal
@@ -82,42 +52,75 @@ export default function DoctorVaccinesList({
           setRemoveModal={setRemoveVaccineModal}
         />
       )}
-      
-      
-      <div className="border-3 rounded-md  ">
-        <table className=" w-full rounded-2xl bg-white">
-          <thead className="border-b text-center">
-            <tr className="">
-              <th className="border-r">Nome</th>
-              <th className="border-r">Tipo</th>
-              <th className="border-r">Somministrato il</th>
-              <th className="border-l">Richiamo per il</th>
-            </tr>
-          </thead>
-          <tbody className="">
-            {vaccines
-              .sort((a, b) => a.id - b.id)
-              .map((vaccine: Vaccine, i: number) => (
-                <tr
-                  onClick={() => setSelectedVaccine(vaccines[i])}
-                  className={` border-t text-center hover:cursor-pointer hover:bg-gray-600/30 ${selectedVaccine ? selectedVaccine.id === vaccine.id && "bg-green-300" : ""} `}
-                  key={vaccine.id}
-                >
-                  <td className="border-r hover:bg-green-300">
-                    {vaccine.name} {i}
-                  </td>
-                  <td className="border-r hover:bg-green-300">{vaccine.type}</td>
-                  <td className="border-r hover:bg-green-300">
-                    {vaccine.vaccinationDate ? new Date(vaccine.vaccinationDate).toLocaleDateString() : "-"}
-                  </td>
-                  <td className="border-l hover:bg-green-300">
-                    {vaccine.vaccinationBooster ? new Date(vaccine.vaccinationBooster).toLocaleDateString() : "-"}
-                  </td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </div>
+
+      {vaccines.length === 0 ? (
+        <EmptyState
+          icon={<Syringe />}
+          title="Nessun vaccino registrato"
+          description="Le vaccinazioni del paziente compariranno qui."
+          action={
+            <Button type="button" size="sm" onClick={() => setAddModal(true)}>
+              <Plus />
+              Aggiungi vaccino
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="space-y-3">
+          {vaccines
+            .sort((a, b) => a.id - b.id)
+            .map((vaccine: Vaccine) => (
+              <ClinicalListItem
+                key={vaccine.id}
+                icon={
+                  <IconBadge tone="info">
+                    <Syringe />
+                  </IconBadge>
+                }
+                title={vaccine.name}
+                badge={vaccine.type && <StatusPill tone="info">{vaccine.type}</StatusPill>}
+                meta={
+                  <>
+                    <ClinicalMeta icon={Calendar}>
+                      Somministrato il {formatClinicalDate(vaccine.vaccinationDate)}
+                    </ClinicalMeta>
+                    <ClinicalMeta icon={CalendarClock}>
+                      Richiamo per il {formatClinicalDate(vaccine.vaccinationBooster)}
+                    </ClinicalMeta>
+                    {vaccine.doctor && (
+                      <ClinicalMeta icon={User}>
+                        Dott. {vaccine.doctor.firstName} {vaccine.doctor.lastName}
+                      </ClinicalMeta>
+                    )}
+                  </>
+                }
+                actions={
+                  <>
+                    <RowAction
+                      label="Modifica vaccino"
+                      onClick={() => {
+                        setSelectedVaccine(vaccine);
+                        setUpdateVaccineModal(true);
+                      }}
+                    >
+                      <Pencil />
+                    </RowAction>
+                    <RowAction
+                      label="Elimina vaccino"
+                      danger
+                      onClick={() => {
+                        setSelectedVaccine(vaccine);
+                        setRemoveVaccineModal(true);
+                      }}
+                    >
+                      <Trash2 />
+                    </RowAction>
+                  </>
+                }
+              />
+            ))}
+        </ul>
+      )}
     </div>
   );
 }

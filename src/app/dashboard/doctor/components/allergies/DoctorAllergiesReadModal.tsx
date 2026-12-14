@@ -17,16 +17,18 @@ type DoctorAllergiesReadModalProps = {
 export default function DoctorAllergiesReadModal({ selectedAllergy, selectPatient, setReadModal }: DoctorAllergiesReadModalProps) {
 
     return (
-        <main>
-            <ModalBaseLayout
-                label="Test"
-                onClose={() => setReadModal(false)}
-                children2={<DoctorPatientInfo selectedPatient={selectPatient}></DoctorPatientInfo>}
-            >
+        <ModalBaseLayout
+            label="Test"
+            onClose={() => setReadModal(false)}
+            children2={<DoctorPatientInfo selectedPatient={selectPatient}></DoctorPatientInfo>}
+        >
+            <dl className="grid gap-3">
                 <DoctorModalReadOnlyField label="Allergene" value={selectedAllergy.allergen} />
                 <DoctorModalReadOnlyField label="Reazione" value={selectedAllergy.reaction} />
+            </dl>
+            <div className="mt-auto flex justify-end border-t pt-4">
                 <Button type="button" onClick={() => setReadModal(false)} >Chiudi</Button>
-            </ModalBaseLayout>
-        </main>
+            </div>
+        </ModalBaseLayout>
     )
 }

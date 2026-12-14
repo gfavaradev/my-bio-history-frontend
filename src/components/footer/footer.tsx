@@ -1,102 +1,102 @@
-import Image from 'next/image'
-import { Separator } from "@/components/ui/separator";
-import { DribbbleIcon, GithubIcon, TwitchIcon, TwitterIcon } from "lucide-react";
 import Link from "next/link";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 
-const footerLinks = [
+const columns = [
   {
-    title: "Overview",
-    href: "#",
+    title: "Piattaforma",
+    links: [
+      { label: "Chi siamo", href: "/#chi-siamo" },
+      { label: "Come funziona", href: "/#come-funziona" },
+      { label: "Servizi", href: "/#servizi" },
+      { label: "Domande frequenti", href: "/#faq" },
+    ],
   },
   {
-    title: "Features",
-    href: "#",
-  },
-  {
-    title: "Pricing",
-    href: "#",
-  },
-  {
-    title: "Careers",
-    href: "#",
-  },
-  {
-    title: "Help",
-    href: "#",
-  },
-  {
-    title: "Privacy",
-    href: "#",
+    title: "Account",
+    links: [
+      { label: "Accedi", href: "/auth" },
+      { label: "Crea account", href: "/auth?mode=register" },
+      { label: "Password dimenticata", href: "/auth/forgot-password" },
+      { label: "Contatti", href: "/contatti" },
+    ],
   },
 ];
 
 const Footer = () => {
   return (
-    <footer className="bg-[#244673] text-white border-t border-white/10">
-      <div className="mx-auto w-full max-w-7xl px-6 sm:px-10 py-12">
-        {/* --- TOP SECTION --- */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-8">
-          {/* LOGO + LINKS ALLINEATI */}
-          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-6">
-            {/* LOGO */}
-            <Link href="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
-              <Image
-                src="/logo.png"
-                width={60}
-                height={60}
-                alt="Logo My Bio History"
-                className="rounded-md"
-              />
-            </Link>
+    <footer className="bg-card mt-auto border-t">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
+          <div className="max-w-xs space-y-4">
+            <Logo href="/" />
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              Raccogli e condividi la tua storia clinica in un unico archivio digitale, sicuro e sempre disponibile.
+            </p>
+          </div>
 
-            {/* LINKS */}
-            <ul className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium ml-4">
-              {footerLinks.map(({ title, href }) => (
-                <li key={title}>
-                  <Link
-                    href={href}
-                    className="text-white/80 hover:text-white transition-colors duration-200"
-                  >
-                    {title}
-                  </Link>
-                </li>
-              ))}
+          {columns.map((col) => (
+            <div key={col.title}>
+              <h3 className="text-foreground text-sm font-semibold">{col.title}</h3>
+              <ul className="mt-4 space-y-3">
+                {col.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="text-muted-foreground hover:text-foreground text-sm transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div>
+            <h3 className="text-foreground text-sm font-semibold">Contatti</h3>
+            <ul className="text-muted-foreground mt-4 space-y-3 text-sm">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="text-primary mt-0.5 size-4 shrink-0" />
+                Via della Salute 123, 00100 Roma (RM)
+              </li>
+              <li>
+                <a
+                  href="tel:+390923254658"
+                  className="hover:text-foreground flex items-center gap-2.5 transition-colors"
+                >
+                  <Phone className="text-primary size-4 shrink-0" />
+                  0923-254658
+                </a>
+              </li>
+              <li>
+                <a
+                  href="mailto:amministrazionemybiohistory@gmail.com"
+                  className="hover:text-foreground flex items-center gap-2.5 transition-colors"
+                >
+                  <Mail className="text-primary size-4 shrink-0" />
+                  <span>
+                    amministrazionemybiohistory@
+                    <wbr />
+                    gmail.com
+                  </span>
+                </a>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Clock className="text-primary size-4 shrink-0" />
+                Lun–Ven: 08:00–18:00
+              </li>
             </ul>
           </div>
         </div>
 
-        <Separator className="my-8 bg-white/20" />
-
-        {/* --- BOTTOM SECTION --- */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-y-6 text-sm">
-          {/* COPYRIGHT */}
-          <span className="text-white/70 text-center sm:text-left">
-            &copy; {new Date().getFullYear()}{" "}
-            <Link href="/" className="hover:text-white transition-colors">
-              My Bio History
-            </Link>
-            . Tutti i diritti riservati.
-          </span>
-
-          {/* SOCIAL ICONS */}
-          <div className="flex items-center gap-6">
-            <Link href="#" target="_blank" className="hover:text-white transition-transform hover:scale-110">
-              <TwitterIcon className="h-5 w-5" />
-            </Link>
-            <Link href="#" target="_blank" className="hover:text-white transition-transform hover:scale-110">
-              <DribbbleIcon className="h-5 w-5" />
-            </Link>
-            <Link href="#" target="_blank" className="hover:text-white transition-transform hover:scale-110">
-              <TwitchIcon className="h-5 w-5" />
-            </Link>
-            <Link href="#" target="_blank" className="hover:text-white transition-transform hover:scale-110">
-              <GithubIcon className="h-5 w-5" />
-            </Link>
-          </div>
+        <div className="text-muted-foreground mt-12 flex flex-col items-center justify-between gap-4 border-t pt-6 text-sm sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} My Bio History. Tutti i diritti riservati.</p>
+          <p className="text-xs">I tuoi dati sanitari restano tuoi.</p>
         </div>
       </div>
     </footer>
-  )
+  );
 };
 
 export default Footer;

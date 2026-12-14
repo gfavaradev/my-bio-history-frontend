@@ -7,7 +7,11 @@ import { Button } from "@/components/ui/button";
 import { updateCare } from "@/lib/api/care";
 import { useDoctor } from "../shared/DoctorProvider";
 import { toast } from "sonner";
-import Select from "react-select";
+import Select from "../ui/DoctorSelect";
+import { Label } from "@/components/ui/label";
+import { Stethoscope } from "lucide-react";
+import { IconBadge } from "@/components/dashboard/primitives";
+import { ModalFooter } from "../ui/ClinicalList";
 
 type DoctorCareUpdateModalProps = {
   selectedCare: Care;
@@ -55,27 +59,44 @@ export default function DoctorCareUpdateModal({
 
   return (
     <ModalBaseLayout label="Modifica Terapia" onClose={() => setUpdateModal(false)}>
-      <form className="flex flex-col gap-3" onSubmit={handleSubmit}>
-        <span className="font-semibold">Diagnosi attualmente associata:</span>
-        <div className="mb-1 text-sm text-gray-700">
-          {currentDiagnosis ? currentDiagnosis.pathologyName : "Nessuna diagnosi associata"}
+      <form className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
+        <div className="flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-2.5 sm:col-span-2">
+          <IconBadge tone="primary" size="sm">
+            <Stethoscope />
+          </IconBadge>
+          <div className="min-w-0">
+            <span className="block text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              Diagnosi attualmente associata
+            </span>
+            <div className="truncate text-sm font-medium text-foreground">
+              {currentDiagnosis ? currentDiagnosis.pathologyName : "Nessuna diagnosi associata"}
+            </div>
+          </div>
         </div>
 
-        <span>Modifica Diagnosi associata</span>
-        <Select
-          options={diagnoses.map((d) => ({ value: d.id, label: d.pathologyName }))}
-          value={diagnoses
-            .map((d) => ({ value: d.id, label: d.pathologyName }))
-            .find((opt) => opt.value === formData.diagnosisId)}
-          onChange={(option) => setFormData((prev) => ({ ...prev, diagnosisId: option!.value }))}
-        />
+        <div className="flex min-w-0 flex-col gap-2 sm:col-span-2">
+          <Label htmlFor="care-update-diagnosis" className="text-foreground">
+            Modifica Diagnosi associata
+          </Label>
+          <Select
+            inputId="care-update-diagnosis"
+            placeholder="Seleziona una diagnosi"
+            options={diagnoses.map((d) => ({ value: d.id, label: d.pathologyName }))}
+            value={diagnoses
+              .map((d) => ({ value: d.id, label: d.pathologyName }))
+              .find((opt) => opt.value === formData.diagnosisId)}
+            onChange={(option) => setFormData((prev) => ({ ...prev, diagnosisId: option!.value }))}
+          />
+        </div>
 
-        <DoctorModalInputTextArea
-          label="Descrizione / Note"
-          value={formData.description}
-          onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-          rows={3}
-        />
+        <div className="sm:col-span-2">
+          <DoctorModalInputTextArea
+            label="Descrizione / Note"
+            value={formData.description}
+            onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+            rows={3}
+          />
+        </div>
 
         <DoctorModalInput
           type="number"
@@ -95,7 +116,12 @@ export default function DoctorCareUpdateModal({
           onChange={(e) => setFormData((prev) => ({ ...prev, durationDays: Number(e.target.value) }))}
         />
 
-        <Button type="submit">Salva modifiche</Button>
+        <ModalFooter className="sm:col-span-2">
+          <Button type="button" variant="outline" onClick={() => setUpdateModal(false)}>
+            Annulla
+          </Button>
+          <Button type="submit">Salva modifiche</Button>
+        </ModalFooter>
       </form>
     </ModalBaseLayout>
   );

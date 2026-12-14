@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { Circle } from "lucide-react";
 
 type LegendColorsProps = {
     label: string,
@@ -8,10 +7,9 @@ type LegendColorsProps = {
 export default function LegendColors({ label, color }: LegendColorsProps) {
 
     return (
-        <>
-            <div className="flex gap-3 items-center">
-                <div className={cn(`h-10 w-10 rounded-full `, color)}> </div>
-                <p>{label}</p>
-            </div>
-        </>)
+        <div className="flex items-center gap-2.5">
+            <span aria-hidden="true" className={cn("size-3 shrink-0 rounded-full ring-4 ring-muted", color)} />
+            <p className="text-sm text-foreground">{label}</p>
+        </div>
+    )
 }

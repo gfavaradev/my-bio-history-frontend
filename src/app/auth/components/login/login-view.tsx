@@ -4,8 +4,26 @@ import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const LoginForm = dynamic(() => import("./login-form").then((mod) => mod.LoginForm), { ssr: false });
+function LoginFormSkeleton() {
+  return (
+    <div className="space-y-5" aria-hidden="true">
+      {[0, 1].map((i) => (
+        <div key={i} className="space-y-2">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-10 w-full rounded-lg" />
+        </div>
+      ))}
+      <Skeleton className="h-11 w-full rounded-xl" />
+    </div>
+  );
+}
+
+const LoginForm = dynamic(() => import("./login-form").then((mod) => mod.LoginForm), {
+  ssr: false,
+  loading: () => <LoginFormSkeleton />,
+});
 
 export default function Login({ setIsRegister }: { setIsRegister: (value: boolean) => void }) {
   const searchParams = useSearchParams();
@@ -19,29 +37,27 @@ export default function Login({ setIsRegister }: { setIsRegister: (value: boolea
     }
   }, [verified]);
   return (
-    <div className="flex">
-      <div className="  flex w-full items-center justify-center lg:w-2/3">
-        <div className="w-full max-w-md space-y-10 p-2 lg:py-25 outline rounded-2xl bg-gray-500/10">
-          <div className="space-y-4 text-center">
-            <div className="font-medium tracking-tight">My Bio History</div>
-            <div className="text-muted-foreground mx-auto max-w-xl">
-              Bentornato! Accedi al tuo account per continuare a esplorare le funzionalità di My Bio History.
-            </div>
-          </div>
-          <div className="space-y-4">
-            <LoginForm />
-            <p className="mt-6 text-muted-foreground text-center text-xs">
-              Non hai un account?{" "}
-              <button
-                onClick={() => setIsRegister(true)}
-                className="text-primary cursor-pointer duration-300 hover:translate-x-2 hover:scale-110 hover:font-bold hover:underline"
-              >
-                Registrati ora!
-              </button>
-            </p>
-          </div>
+    <div className="mx-auto w-full max-w-md">
+      <div className="surface p-6 sm:p-8">
+        <div className="mb-7 space-y-1.5">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Accedi</h1>
+          <p className="text-sm text-muted-foreground">
+            Bentornato! Accedi al tuo account per continuare a esplorare le funzionalità di My Bio History.
+          </p>
         </div>
+        <LoginForm />
       </div>
+
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        Non hai un account?{" "}
+        <button
+          type="button"
+          onClick={() => setIsRegister(true)}
+          className="rounded-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          Registrati ora!
+        </button>
+      </p>
     </div>
   );
 }

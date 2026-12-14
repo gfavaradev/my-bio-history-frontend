@@ -6,8 +6,8 @@ export default function PatientCalendar() {
 
 
     return (
-        <div className="">
-            <Calendar  className="outline " />
+        <div className="surface inline-flex p-4">
+            <Calendar />
         </div>
     )
 }

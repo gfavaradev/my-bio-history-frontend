@@ -1,6 +1,8 @@
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { ReactNode } from "react";
+import { navItemClass } from "@/components/dashboard/primitives";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type SidebarItemProps = {
   icon: ReactNode;
@@ -12,59 +14,39 @@ type SidebarItemProps = {
 };
 
 export function SidebarItem({ icon, className, label, open, active, onClick }: SidebarItemProps) {
-  return (
-    <div
+  const button = (
+    <button
+      type="button"
       onClick={onClick}
-      className={cn(
-        "group relative ml-5 flex w-10/12 cursor-pointer gap-3 rounded-r-md duration-300 ease-in-out",
-        className,
-      )}
+      aria-label={open ? undefined : label}
+      aria-current={active ? "page" : undefined}
+      className={cn(navItemClass({ active, collapsed: !open }), className)}
     >
-      <div
-        className="
-          duration-400
-          absolute -left-7
-          bottom-0
-          right-3
-          top-0
-          rounded-r-md
-          bg-blue-500
-          opacity-0
-          transition-opacity ease-in-out
-          group-hover:opacity-100
-          
-        "
-      />
-
       {active && open && (
-        <div
-          className="
-            absolute
-            -left-7 bottom-0
-            right-3
-            top-0
-            rounded-r-md
-            bg-blue-500
-            
-          "
-        />
+        <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-r-full bg-primary" />
       )}
+      {icon}
+      {open && (
+        <motion.span
+          initial={{ opacity: 0, x: -4 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.2, delay: 0.08, ease: "easeOut" }}
+          className="min-w-0 truncate"
+        >
+          {label}
+        </motion.span>
+      )}
+    </button>
+  );
 
-      <div className={`duration-800 relative shrink-0 ease-in-out ${active && `text-green-500`} `}>{icon}</div>
+  if (open) return button;
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.span
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="relative z-10 whitespace-nowrap"
-          >
-            {label}
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </div>
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{button}</TooltipTrigger>
+      <TooltipContent side="right" sideOffset={10}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   );
 }
